@@ -28,21 +28,24 @@ export function paint(g, color, flex = 0, glow = 0) {
   return g.index ? g.toNonIndexed() : g;
 }
 
+/** Sección interpolada con Catmull-Rom en el parámetro t (0..1). */
+export function sectionAt(sections, t) {
+  const f = t * (sections.length - 1);
+  const i = Math.min(sections.length - 2, Math.floor(f));
+  const u = f - i;
+  return sections[0].map((_, k) => {
+    const p = (n) => sections[Math.max(0, Math.min(sections.length - 1, n))][k] ?? 2;
+    const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
+    return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
+  });
+}
+
 /**
  * Cuerpo a lo largo de Z a partir de secciones [z, y centro, semialto, semiancho, exponente].
  * Las secciones se interpolan con Catmull-Rom, así bastan pocas para una silueta suave.
  */
 export function loft(sections, rings, radial, cap = true) {
-  const at = (t) => {
-    const f = t * (sections.length - 1);
-    const i = Math.min(sections.length - 2, Math.floor(f));
-    const u = f - i;
-    return sections[0].map((_, k) => {
-      const p = (n) => sections[Math.max(0, Math.min(sections.length - 1, n))][k] ?? 2;
-      const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)];
-      return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
-    });
-  };
+  const at = (t) => sectionAt(sections, t);
   const pos = [];
   const idx = [];
   const w = radial + 1;

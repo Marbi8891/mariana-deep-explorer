@@ -1,3 +1,4 @@
+import { wallStress } from '../src/physics/hull.js';
 import { WIKI, wikiUrl } from '../src/scientific-data/wikipedia.js';
 import { MILESTONES, crossed } from '../src/scientific-data/milestones.js';
 import { buildQuiz } from '../src/interactions/quiz.js';
@@ -71,4 +72,14 @@ test('cada especie y cada zona tiene su artículo de Wikipedia, con fecha y dato
     assert.ok(w.seen && w.facts.length >= 2, id);
     w.facts.forEach((f) => assert.ok(f.split(' ').length <= 16, f));
   }
+});
+test('casco: el cilindro soporta el doble que la esfera, y solo la esfera de titanio aguanta el fondo', () => {
+  const { pressure, sphere, cylinder } = wallStress(MAX_DEPTH);
+  assert.ok(pressure > 110 && pressure < 116, String(pressure));
+  assert.ok(Math.abs(cylinder / sphere - 2) < 1e-9);
+  assert.ok(sphere < 800 && cylinder > 800);
+  assert.equal(Math.round(wallStress(0).sphere), 0);
+});
+test('el accidente del Titan no se usa como pregunta', () => {
+  for (let i = 0; i < 200; i++) assert.ok(!JSON.stringify(buildQuiz()).includes('Titan,'));
 });

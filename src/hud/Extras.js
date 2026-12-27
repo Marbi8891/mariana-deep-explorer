@@ -2,6 +2,8 @@ import { $, fmt } from './dom.js';
 import { sourceList } from './sheets.js';
 import { MISSIONS } from '../interactions/Missions.js';
 import { MILESTONES } from '../scientific-data/milestones.js';
+import { REFERENCE, wallStress } from '../physics/hull.js';
+import { MAX_DEPTH } from '../scientific-data/zones.js';
 import { buildQuiz } from '../interactions/quiz.js';
 
 const CLOSE = '<form method="dialog"><button class="close" aria-label="Cerrar">×</button></form>';
@@ -11,6 +13,7 @@ const EMBEDDED = window.self !== window.top;
 export class Extras {
   constructor(app) {
     this.app = app;
+    $('#scale').addEventListener('input', (e) => { if (e.target.name === 'hull') this.#hull(Number(e.target.value)); });
     $('#quiz').addEventListener('click', (e) => { const b = e.target.closest('[data-answer]'); if (b) this.#answer(Number(b.dataset.answer)); else if (e.target.closest('[data-next]')) this.#ask(); else if (e.target.closest('[data-again]')) this.quiz(); });
   }
 
@@ -24,7 +27,18 @@ export class Extras {
     const deepest = Math.round(this.app.log.deepest);
     $('#scale').innerHTML = `${CLOSE}<div class="in"><h2 id="scale-h" tabindex="-1" autofocus>Escala de profundidad</h2><p>${deepest > 1 ? `Tu máximo es de ${fmt(deepest)} m.` : 'Todavía no te has sumergido.'} Estas son referencias reales para comparar.</p>
       <ol class="missions">${MILESTONES.map((m) => `<li class="${deepest >= m.depth ? 'ok' : ''}"><i aria-hidden="true">${deepest >= m.depth ? '✓' : ''}</i><div><b>${m.name}</b><span>${m.text}</span></div><em>${fmt(m.depth)} m</em></li>`).join('')}</ol>
-      <h3>Fuentes</h3>${sourceList([...new Set(MILESTONES.map((m) => m.source))])}</div>`;
+      <h3>Por qué viajas en una esfera</h3><p>A igual radio y grosor, la pared de un cilindro soporta el doble de tensión que la de una esfera. Por eso los vehículos de máxima profundidad llevan a la tripulación en una esfera de titanio.</p>
+      <label class="field">Profundidad<input type="range" name="hull" min="0" max="${MAX_DEPTH}" step="5" value="${MAX_DEPTH}"></label><div class="hull" role="status"></div>
+      <p class="note">Tensión media en una pared de titanio de 90 mm, con fórmulas simplificadas. Un casco real se calcula además a pandeo, fatiga y defectos.</p>
+      <h3>El caso del Titan</h3><p>Su casco era un cilindro de fibra de carbono entre dos casquetes de titanio. El 18 de junio de 2023 implosionó camino del Titanic y murieron sus cinco ocupantes. La investigación concluyó que no cumplía la resistencia necesaria y que arrastraba daños de inmersiones anteriores. Un vehículo certificado se ensaya antes a una presión mayor que la de trabajo.</p>
+      <h3>Fuentes</h3>${sourceList([...new Set(MILESTONES.map((m) => m.source)), 'ntsb2025', 'tritonSheet', 'alvinTour'])}</div>`;
+    this.#hull(MAX_DEPTH);
+  }
+  #hull(depth) {
+    const { pressure, sphere, cylinder } = wallStress(depth);
+    const top = 1100; // MPa, fondo de escala
+    const row = (name, value) => `<div><span>${name}</span><b class="${value > REFERENCE.titaniumYield ? 'over' : ''}"><i style="width:${(value / top) * 100}%"></i></b><em>${fmt(value)} MPa</em></div>`;
+    $('#scale .hull').innerHTML = `<p>A ${fmt(depth)} m hay ${fmt(pressure, 1)} MPa, unas ${fmt(pressure / 0.101325)} atmósferas.</p>${row('Esfera', sphere)}${row('Cilindro', cylinder)}<p class="limit">Límite orientativo del titanio: ${REFERENCE.titaniumYield} MPa</p>`;
   }
 
   quiz() { this.list = buildQuiz(); this.at = -1; this.hits = 0; this.#ask(); }

@@ -362,6 +362,9 @@ test('misiones y escala se abren y muestran el progreso', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.click('#pause [data-open=scale]');
   await expect(page.locator('#scale')).toContainText('Titanic');
+  await expect(page.locator('#scale .hull .over')).toHaveCount(1); // en el fondo solo el cilindro pasa del límite
+  await page.locator('#scale input[name=hull]').fill('3800');
+  await expect(page.locator('#scale .hull .over')).toHaveCount(0);
 });
 
 test('Wikipedia: datos de la zona y, al aparecer, de la especie, también sin conexión', async ({ page }) => {
@@ -395,4 +398,15 @@ test('la medición de rendimiento recorre las cuatro escenas, también el fondo'
   await page.click('[data-perf=run]');
   await expect(page.locator('.perf-out tbody tr')).toHaveCount(4, { timeout: 90_000 });
   expect(await page.evaluate(() => window.__app.finished)).toBe(false);
+});
+
+test('al tomar una muestra se mueve el brazo y vuelve a su sitio', async ({ page }) => {
+  await board(page);
+  const elbow = () => page.evaluate(() => window.__app.sub.model.arms[0].fore.rotation.x);
+  const rest = await elbow();
+  await page.evaluate(() => { window.__app.sub.dynamics.position.y = -40; });
+  await page.waitForFunction(() => window.__app.sub.depth > 30);
+  await page.keyboard.press('r');
+  await expect.poll(elbow, { timeout: 20_000 }).toBeGreaterThan(rest + 1);
+  await expect.poll(elbow, { timeout: 40_000 }).toBeCloseTo(rest, 3);
 });

@@ -51,6 +51,8 @@
 
 **ADR-13. Política de seguridad de contenido.** Aceptada. Se inyecta al compilar: solo código propio, y de fuera únicamente Wikipedia. Los estilos en línea se permiten porque GSAP y el HUD los usan para animar. GitHub Pages no admite cabeceras propias, así que va en una etiqueta `meta`, que no cubre `frame-ancestors`. El archivo autónomo no la lleva: su código está incrustado.
 
+**ADR-14. Sumergible propio y no copia de uno real.** Aceptada. Se modela la ingeniería común de los vehículos de máxima profundidad, con fuentes, sin reproducir el diseño de ningún fabricante. Los acabados (juntas, suciedad, vetas del titanio, reflejos de sol) se calculan por píxel, sin texturas. `Kit` funde cientos de piezas en una malla por acabado. Contrapartida: el modelo pasa de 50 000 a unos 170 000 triángulos.
+
 ## Rendimiento
 
 Medido el 27 de diciembre de 2026 en un portátil con gráfica integrada (Intel UHD 620, 8 hilos), calidad Media, con la herramienta incluida (Pausa → Mostrar rendimiento):
@@ -68,7 +70,7 @@ El trabajo en CPU se queda entre 2 y 7 ms: el límite es la gráfica. En uso nor
 - **Web Worker**: los bloques se calculan fuera del hilo principal (`ocean/terrain.worker.js`), hasta tres a la vez. Medido: unos 21 ms por bloque denso en la primera ejecución y 0,95 ms en caliente. Lo que evita es sobre todo el tirón inicial. Si el navegador no permite workers, se calcula uno por fotograma.
 - **Shader del relieve**: era cerca del 80 % del fotograma. Reutilizar lecturas las baja de 15 a 9 por píxel, y en calidad reducida a 2. Medido por software en el Abismo Challenger, calidad reducida, 1088×612: de 320 a 167 ms por fotograma.
 - **LOD**: relieve en bloques de 40 m con tres densidades; cada especie, con dos geometrías que se reparten por distancia.
-- **Instancias**: fauna, rocas, nódulos, partículas y haces. Medido: 30-45 llamadas de dibujo y 43 000-150 000 triángulos por fotograma en calidad reducida.
+- **Instancias**: fauna, rocas, nódulos, partículas y haces. Medido: 30-45 llamadas de dibujo y 43 000-150 000 triángulos por fotograma en calidad reducida, antes del sumergible nuevo, que suma unos 120 000 más cuando está a la vista.
 - **Carga progresiva**: el motor va en un paquete aparte,  cada especie se construye la primera vez que aparece.
 - **Memoria GPU**: las geometrías del relieve se reciclan. Medido: 94-95 geometrías y 13 texturas, estables tras tres vueltas completas por los 11 puntos de interés.
 - **Calidad**: alta, media, reducida y automática. Además la resolución interna baja si no se alcanzan unos 40 fps y se recupera después.

@@ -381,6 +381,7 @@ export class App {
     const place = toGeographic(p.x, p.z);
     this.log.addSample({ what, depth: Math.round(depth), atm: Math.round(absoluteAtm(depth)), temp: temperatureAt(depth), ...place, geo: geo(place), time: expeditionTime });
     this.audio.sample();
+    this.sub.model.collect();
     this.hud.toast(message, 'Guardada en el registro del catálogo.', { hold: 2 });
   }
 

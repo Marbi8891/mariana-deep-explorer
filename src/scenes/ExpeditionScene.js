@@ -59,7 +59,7 @@ export class ExpeditionScene {
     this.above = above;
     water.update(cam.y, above, time);
     sub.lamps.update(dt, water.daylight, sub.group, time);
-    sub.model.update(dt, sub.input, sub.lamps.level);
+    sub.model.update(dt, sub.input, sub.lamps.level, { depth: sub.depth, daylight: water.daylight });
     this.surface.update(engine.camera, above, time, engine.scene.fog.density);
     this.shafts.update(-cam.y, above, time);
     this.particles.update(dt, -cam.y, above, time, sub.apparent, water);

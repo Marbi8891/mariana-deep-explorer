@@ -33,7 +33,7 @@ Comprobación: **P** prueba automática (`npm test`), **N** prueba en navegador 
 | 3 | Atenuación por color, haces, partículas, volumen de los focos, oscuridad progresiva | `core/waterShader.js`, `ocean/` | V |
 | 3 | Efecto de la temperatura: vaho en la ventana | `submarine/Cabin.js` | V |
 | 3 | Efecto de la presión: crujidos y vibración del casco | `audio/AudioEngine.js`, `submarine/CameraRig.js` | — (al oído) |
-| 5 | Modelo, 5 propulsores, 6 focos, 3 ventanas, CTD, sónar, brazo, cesta | `submarine/SubmarineModel.js` | V |
+| 5 | Modelo propio: esfera de titanio, 10 propulsores, 6 focos, 3 ventanas, lastres, CTD, sónar, 2 brazos articulados, cesta | `submarine/SubmarineModel.js`, `Kit.js`, `Arm.js`, `finish.js` | V |
 | 5 | W, A, S, D, flechas, Espacio, Mayús, G, ratón, C, E, Esc | `navigation/Input.js` | N |
 | 5 | Controles táctiles | `navigation/TouchControls.js` | V (solo emulación) |
 | 6 | Siete lecturas permanentes, más la altura sobre el fondo | `hud/Hud.js` | N, V |

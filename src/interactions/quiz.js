@@ -21,7 +21,7 @@ export function buildQuiz(rnd = Math.random) {
   // Solo especies con al menos dos rangos que no se solapan con el suyo: así hay una única respuesta correcta
   const depths = about.slice(4).map((s) => ({ s, far: shuffle(SPECIES.filter((o) => apart(o, s)), rnd) })).filter(({ far }) => far.length >= 3).slice(0, 2)
     .map(({ s, far }) => ({ q: `¿A qué profundidad se ha documentado esta especie: ${s.common}?`, ok: span(s), no: far.slice(0, 3).map(span), why: s.rangeNote }));
-  const m = shuffle(MILESTONES, rnd);
+  const m = shuffle(MILESTONES.filter((x) => x.quiz !== false), rnd); // un accidente mortal no es material de juego
   const marks = [{ q: `¿A qué profundidad corresponde esta referencia: ${m[0].name}?`, ok: `${fmt(m[0].depth)} m`, no: m.slice(1, 4).map((x) => `${fmt(x.depth)} m`), why: m[0].text }];
   const rest = 10 - names.length - depths.length - marks.length;
   return shuffle([...names, ...depths, ...marks, ...shuffle(FIXED, rnd).slice(0, rest)], rnd).map((x) => ({ ...x, options: shuffle([x.ok, ...x.no], rnd) }));
