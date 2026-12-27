@@ -93,11 +93,13 @@ test('mar Rojo: mapa, escala, fuentes y cuestionario hablan de este lugar', asyn
 });
 
 test('mar Rojo: el documental arranca narrado y presenta a cada animal', async ({ page }) => {
+  test.setTimeout(260_000); // el reloj avanza como mucho 0,1 s por fotograma: sin GPU, los 48 s de documental pueden tardar varios minutos
   await board(page, 'documentary');
   await expect(page.locator('#caption-title')).toHaveText('Entre dos desiertos');
   await page.waitForFunction(() => window.__app.narrator.clip.currentTime > 0.3);
+  await page.evaluate(() => window.__app.engine.setQuality('low'));
   await page.click('[data-action=tour-next]');
-  await expect(page.locator('#intro h3')).toHaveText('Antias naranja', { timeout: 60_000 });
+  await expect(page.locator('#intro h3')).toHaveText('Antias naranja', { timeout: 180_000 });
 });
 
 test('museo: se abre desde la portada, cambia de maqueta y suelta el visor al cerrar', async ({ page }) => {

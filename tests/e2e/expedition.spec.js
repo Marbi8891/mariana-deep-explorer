@@ -135,9 +135,8 @@ test('relieve: el worker entrega bloques y la memoria no crece al recorrer la fo
   const second = await lap();
   expect(second - first).toBeLessThanOrEqual(3);
   // Con navegación normal (sin salto) los bloques nuevos llegan por el worker
-  const placed = await page.evaluate(async () => { const f = window.__app.world.seafloor; const before = f.ticket; window.__app.sub.dynamics.position.x += 45; await new Promise((r) => { setTimeout(r, 2500); }); return { asked: f.ticket - before, pending: f.pending.size, queue: f.queue.length }; });
-  expect(placed.asked).toBeGreaterThan(0);
-  expect(placed.pending + placed.queue).toBe(0);
+  const before = await page.evaluate(() => { const { ticket } = window.__app.world.seafloor; window.__app.sub.dynamics.position.x += 45; return ticket; });
+  await page.waitForFunction((n) => { const f = window.__app.world.seafloor; return f.ticket > n && f.pending.size + f.queue.length === 0; }, before, { timeout: 30_000 });
 });
 
 test('documental: arranca, avanza y cede los mandos', async ({ page }) => {
