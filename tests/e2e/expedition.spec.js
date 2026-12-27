@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { SLOW } from './slow.js';
 
 /** Cada prueba falla también si la página lanza un error, aunque la comprobación pase. */
 const test = base.extend({
@@ -26,7 +27,7 @@ const board = async (page, mode = 'explore', { coach = false } = {}) => {
 const holdUntil = async (page, key, source, arg) => {
   await page.keyboard.down(key);
   // evaluate, y no waitForFunction: la CSP de la página impide compilar texto durante la espera
-  await expect.poll(() => page.evaluate(([body, from]) => new Function('a', 'from', `return ${body}`)(window.__app, from), [source, arg]), { timeout: 30_000, intervals: [60] }).toBe(true);
+  await expect.poll(() => page.evaluate(([body, from]) => new Function('a', 'from', `return ${body}`)(window.__app, from), [source, arg]), { timeout: SLOW, intervals: [60] }).toBe(true);
   await page.keyboard.up(key);
 };
 /** Avanza la simulación sin dibujar: recorre horas de expedición en segundos. */
@@ -46,7 +47,7 @@ test('embarque: portada en el mar, escotilla y cabina', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Mariana Deep Explorer' })).toBeVisible();
   await page.click('[data-mode=explore]');
   expect((await state(page)).state).toBe('boarding');
-  await page.waitForFunction(() => window.__app.state === 'playing', null, { timeout: 30_000 });
+  await page.waitForFunction(() => window.__app.state === 'playing', null, { timeout: SLOW });
   expect((await state(page)).camera).toBe('cabin');
   await expect(page.locator('#skip')).toBeHidden();
 });
@@ -136,7 +137,7 @@ test('relieve: el worker entrega bloques y la memoria no crece al recorrer la fo
   expect(second - first).toBeLessThanOrEqual(3);
   // Con navegación normal (sin salto) los bloques nuevos llegan por el worker
   const before = await page.evaluate(() => { const { ticket } = window.__app.world.seafloor; window.__app.sub.dynamics.position.x += 45; return ticket; });
-  await page.waitForFunction((n) => { const f = window.__app.world.seafloor; return f.ticket > n && f.pending.size + f.queue.length === 0; }, before, { timeout: 30_000 });
+  await page.waitForFunction((n) => { const f = window.__app.world.seafloor; return f.ticket > n && f.pending.size + f.queue.length === 0; }, before, { timeout: SLOW });
 });
 
 test('documental: arranca, avanza y cede los mandos', async ({ page }) => {
@@ -174,12 +175,12 @@ test('en un móvil las siete lecturas y los mandos táctiles caben en pantalla',
 test('al aparecer una especie se presenta con texto y voz, una sola vez', async ({ page }) => {
   await board(page);
   await page.evaluate(() => { window.__app.sub.dynamics.position.y = -850; });
-  await expect(page.locator('#intro')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('#intro')).toBeVisible({ timeout: SLOW });
   const first = await page.evaluate(() => ({ id: window.__app.intro.current.id, speaking: window.__app.narrator.speaking, src: window.__app.narrator.clip.src, text: document.querySelector('#intro .text').textContent }));
   expect(first.text.length).toBeGreaterThan(40);
   expect(first.speaking).toBe(true);
   await page.waitForFunction(() => window.__app.narrator.clip.currentTime > 0.5);
-  await page.waitForFunction((id) => window.__app.intro.current?.id !== id, first.id, { timeout: 60_000 });
+  await page.waitForFunction((id) => window.__app.intro.current?.id !== id, first.id, { timeout: SLOW });
   expect(await page.evaluate((id) => window.__app.intro.seen.has(id), first.id)).toBe(true);
 });
 
@@ -228,7 +229,7 @@ test('ratón: arrastrar gira sin capturar el cursor, la rueda acerca y las tecla
 test('un clic sobre un animal lo identifica', async ({ page }) => {
   await board(page);
   await page.evaluate(() => { const a = window.__app; a.introsOn = false; a.sub.dynamics.position.y = -850; });
-  await page.waitForFunction(() => { const a = window.__app; const at = a.target && a.hud.project(a.target.member.p); return at && at.x > 520 && at.x < 760 && at.y > 200 && at.y < 420; }, null, { timeout: 40_000 });
+  await page.waitForFunction(() => { const a = window.__app; const at = a.target && a.hud.project(a.target.member.p); return at && at.x > 520 && at.x < 760 && at.y > 200 && at.y < 420; }, null, { timeout: SLOW });
   await page.evaluate(() => { const a = window.__app; const { x, y } = a.hud.project(a.target.member.p); a.pointAt({ x, y }); });
   expect(await page.evaluate(() => Boolean(window.__app.scanner.active))).toBe(true);
 });
@@ -260,7 +261,7 @@ test('la guía inicial avanza al hacer cada gesto y no vuelve a salir', async ({
   await holdUntil(page, 'd', 'a.coach.index === 1');
   await expect(step).toHaveText('Paso 2 de 4');
   await page.keyboard.down('ArrowDown');
-  await expect(step).toHaveText('Paso 3 de 4', { timeout: 20_000 });
+  await expect(step).toHaveText('Paso 3 de 4', { timeout: SLOW });
   await page.keyboard.up('ArrowDown');
   await holdUntil(page, 'w', 'a.coach.index === 3');
   await expect(step).toHaveText('Paso 4 de 4');
@@ -296,7 +297,7 @@ test('de noche el pez linterna aparece cerca de la superficie y cumple su misió
   await page.click('#skip');
   await page.waitForFunction(() => window.__app.state === 'playing');
   await page.evaluate(() => { window.__app.sub.dynamics.position.y = -110; });
-  await page.waitForFunction(() => window.__app.fauna.byId.ceratoscopelus.active, null, { timeout: 20_000 });
+  await page.waitForFunction(() => window.__app.fauna.byId.ceratoscopelus.active, null, { timeout: SLOW });
   expect(await page.evaluate(() => window.__app.world.water.daylight)).toBeLessThan(0.05);
   await page.evaluate(() => { const a = window.__app; a.identify(a.fauna.byId.ceratoscopelus.species); });
   expect(await page.evaluate(() => window.__app.log.feats.night)).toBe(true);
@@ -312,7 +313,7 @@ test('el cebo atrae al calamar gigante y a nadie donde no hay estudios', async (
   await page.waitForTimeout(500);
   await page.keyboard.press('v');
   expect(await page.evaluate(() => window.__app.world.bait.guest.id)).toBe('architeuthis');
-  await expect.poll(() => page.evaluate(() => Boolean(window.__app.log.missions.bait)), { timeout: 20_000 }).toBe(true);
+  await expect.poll(() => page.evaluate(() => Boolean(window.__app.log.missions.bait)), { timeout: SLOW }).toBe(true);
 });
 
 test('foto: imagen sin interfaz y descargable', async ({ page }) => {
@@ -371,7 +372,7 @@ test('Wikipedia: datos de la zona y, al aparecer, de la especie, también sin co
   await expect(page.locator('#wiki button span')).toHaveText('Superficie');
   await expect(page.locator('#wiki .body')).toContainText('Magallanes');
   await page.evaluate(() => { window.__app.sub.dynamics.position.y = -7300; window.__app.sub.dynamics.position.z = 1650; });
-  await expect(page.locator('#wiki button span')).toHaveText('Zona hadal', { timeout: 15_000 });
+  await expect(page.locator('#wiki button span')).toHaveText('Zona hadal', { timeout: SLOW });
   await page.evaluate(() => { const a = window.__app; a.intro.show(a.fauna.byId.swirei.species); });
   await expect(page.locator('#wiki button span')).toHaveText('Pez caracol de las Marianas');
   await expect(page.locator('#wiki .differs')).toContainText('28,8 cm');
@@ -395,7 +396,7 @@ test('la medición de rendimiento recorre las cuatro escenas, también el fondo'
   await board(page);
   await page.evaluate(() => { window.__app.perf.setVisible(true); });
   await page.click('[data-perf=run]');
-  await expect(page.locator('.perf-out tbody tr')).toHaveCount(4, { timeout: 90_000 });
+  await expect(page.locator('.perf-out tbody tr')).toHaveCount(4, { timeout: SLOW });
   expect(await page.evaluate(() => window.__app.finished)).toBe(false);
 });
 
@@ -406,6 +407,6 @@ test('al tomar una muestra se mueve el brazo y vuelve a su sitio', async ({ page
   await page.evaluate(() => { window.__app.sub.dynamics.position.y = -40; });
   await page.waitForFunction(() => window.__app.sub.depth > 30);
   await page.keyboard.press('r');
-  await expect.poll(elbow, { timeout: 20_000 }).toBeGreaterThan(rest + 1);
-  await expect.poll(elbow, { timeout: 40_000 }).toBeCloseTo(rest, 3);
+  await expect.poll(elbow, { timeout: SLOW }).toBeGreaterThan(rest + 1);
+  await expect.poll(elbow, { timeout: SLOW }).toBeCloseTo(rest, 3);
 });

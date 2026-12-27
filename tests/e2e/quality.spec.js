@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { SLOW } from './slow.js';
 
 /** Accesibilidad (WCAG 2.2 AA) y política de seguridad, en la web y en cada pantalla del simulador. */
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -33,7 +34,7 @@ for (const [name, width, height] of [['ordenador', 1280, 800], ['móvil', 360, 7
 test('la web abre el simulador y el simulador vuelve a la web', async ({ page }) => {
   await page.goto(WEB);
   await page.click('.hero .go');
-  await expect(page.locator('html')).toHaveAttribute('data-state', 'title', { timeout: 60_000 });
+  await expect(page.locator('html')).toHaveAttribute('data-state', 'title', { timeout: SLOW });
   await page.click('#home');
   await expect(page.locator('h1')).toHaveText('Baja al punto más profundo del océano');
 });

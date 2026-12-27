@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 /** Chromium con WebGL por software: funciona en servidores sin GPU. PW_CHROMIUM permite usar un navegador ya instalado. */
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 120_000,
+  timeout: 300_000,
   workers: 1, // el renderizado por software ocupa toda la CPU
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

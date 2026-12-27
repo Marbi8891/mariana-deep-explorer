@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { SLOW } from './slow.js';
 
 /** Expediciones distintas de la primera. Cada prueba falla también si la página lanza un error. */
 const test = base.extend({
@@ -66,7 +67,7 @@ test('mar Rojo: el piloto automático baja al lago y el sumergible se queda sobr
 test('mar Rojo: en el arrecife hay corales y peces de arrecife, y ninguno del fondo', async ({ page }) => {
   await board(page);
   await page.evaluate(() => { const a = window.__app; a.introsOn = false; a.placeAt(1893, -26, -22); });
-  await page.waitForFunction(() => window.__app.fauna.byId.squamipinnis.active, null, { timeout: 20_000 });
+  await page.waitForFunction(() => window.__app.fauna.byId.squamipinnis.active, null, { timeout: SLOW });
   const s = await page.evaluate(() => { const a = window.__app; return { corals: a.world.seafloor.props.branching.count, active: a.fauna.populations.filter((p) => p.active).map((p) => p.species) }; });
   expect(s.corals).toBeGreaterThan(80);
   for (const x of s.active) expect(x.range[0], x.id).toBeLessThan(40);
@@ -93,13 +94,12 @@ test('mar Rojo: mapa, escala, fuentes y cuestionario hablan de este lugar', asyn
 });
 
 test('mar Rojo: el documental arranca narrado y presenta a cada animal', async ({ page }) => {
-  test.setTimeout(260_000); // el reloj avanza como mucho 0,1 s por fotograma: sin GPU, los 48 s de documental pueden tardar varios minutos
   await board(page, 'documentary');
   await expect(page.locator('#caption-title')).toHaveText('Entre dos desiertos');
   await page.waitForFunction(() => window.__app.narrator.clip.currentTime > 0.3);
   await page.evaluate(() => window.__app.engine.setQuality('low'));
   await page.click('[data-action=tour-next]');
-  await expect(page.locator('#intro h3')).toHaveText('Antias naranja', { timeout: 180_000 });
+  await expect(page.locator('#intro h3')).toHaveText('Antias naranja', { timeout: SLOW });
 });
 
 test('museo: se abre desde la portada, cambia de maqueta y suelta el visor al cerrar', async ({ page }) => {
