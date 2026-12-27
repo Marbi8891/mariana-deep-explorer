@@ -1,0 +1,35 @@
+# Publica la web en GitHub Pages. Requisito: Settings → Pages → Source: GitHub Actions.
+# Solo se lanza a mano (Actions → Publicar web → Run workflow), para que nada salga sin querer.
+name: Publicar web
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: despliegue
+        uses: actions/deploy-pages@v4

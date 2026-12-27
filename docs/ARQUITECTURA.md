@@ -1,0 +1,67 @@
+# Arquitectura
+
+## Módulos
+
+| Carpeta | Responsabilidad | Depende de Three.js |
+|---|---|---|
+| `scientific-data/` | Zonas, especies, puntos de interés, fuentes, procedencia | No |
+| `physics/` | Agua de mar, relieve, dinámica del sumergible, ruido | No |
+| `core/` | Renderizador, calidad, óptica del agua, coordinador `App` | Sí |
+| `scenes/` | `ExpeditionScene`: reúne todo lo que se ve | Sí |
+| `ocean/` | Superficie, luz, partículas, relieve, buque | Sí |
+| `submarine/` | Modelo, focos, cámaras | Sí |
+| `creatures/` | Modelos, animación, comportamiento, visor de ficha | Sí |
+| `navigation/` | Teclado, ratón, táctil, guion y piloto del documental | Solo vectores |
+| `interactions/` | Escáner, balizas, registro de descubrimientos y muestras | Balizas |
+| `hud/` | Instrumentos, panel científico, mapa, diálogos | Solo proyección |
+| `audio/` | Síntesis con Web Audio | No |
+| `assets/` | Generadores de geometría y texturas | Sí |
+
+`scientific-data/` y `physics/` se ejecutan en Node: por eso las pruebas no necesitan navegador.
+
+## Un fotograma
+
+`Engine` → `App.frame` → entrada o piloto automático → `SubDynamics` → cámara → `ExpeditionScene.update` (agua, focos, relieve, fauna, balizas) → eventos (zona, escáner, avisos) → HUD a 10 Hz → posprocesado.
+
+## Decisiones
+
+**ADR-1. Vertical 1:1 y horizontal comprimida ×15.** Aceptada. Contexto: las laderas reales ocupan decenas de kilómetros con poca pendiente. Opciones: escala real, compresión uniforme o solo horizontal. Razón: la profundidad, la presión y las cotas de la fauna deben ser exactas; el paseo horizontal, no. Consecuencia: las laderas se ven mucho más abruptas. Se avisa en el mapa, en la narración y en «Qué es real y qué es simulado».
+
+**ADR-2. Se acelera el reloj, no el sumergible.** Aceptada. El casco no supera 2,5 m/s y ×1 a ×60 comprimen el tiempo de expedición. Velocidad, tiempo y profundidad quedan coherentes entre sí. Contrapartida: los animales se mueven en tiempo real y el ritmo baja solo cerca del fondo.
+
+**ADR-3. JavaScript con módulos ES, sin React ni TypeScript.** Aceptada. La interfaz son unos pocos paneles y el estado vive en la simulación: un framework añadiría una segunda fuente de verdad. Contrapartida: no hay comprobación de tipos; la cubren en parte JSDoc, ESLint y las pruebas.
+
+**ADR-4. Todo procedural.** Aceptada. Sin licencias que gestionar ni descargas. Contrapartida: la fauna es reconocible pero no fotorrealista. Para usar modelos GLB basta con sustituir `build` en `creatures/models.js`; el material espera los atributos `aFlex`, `aGlow` y `color`.
+
+**ADR-5. Óptica del agua en `ShaderChunk`.** Aceptada. Un único punto da a todos los materiales atenuación por color. Contrapartida: depende de nombres internos de Three.js, así que hay que revisar `core/waterShader.js` al subir de versión.
+
+**ADR-6. Embarque por escotilla y salida en cabina.** Aceptada. El encargo pide «entrar en un sumergible». La cámara sube, la tapa se abre, se baja por el pozo y se aparece en la cabina. Dura unos 5 s, se puede omitir y con `prefers-reduced-motion` se reduce a un fundido. El interior usa materiales *matcap*: queda sombreado sin añadir luces al resto de la escena. El pozo se calcula en el shader, sin abrir un hueco en la malla del casco.
+
+**ADR-7. Pieles procedurales en lugar de modelos GLB.** Aceptada, revisable. No se encontró un juego completo de modelos con licencia compatible para las once especies. Cada piel (escamas, placas, cromatóforos, verrugas, gelatina, cutícula) se calcula por píxel en `creatures/material.js` y se desvanece con la distancia.
+
+**ADR-8. Narración grabada en lugar de la voz del navegador.** Aceptada. La voz del navegador cambiaba según el equipo y solía ser robótica. Ahora hay 24 locuciones en dos voces, unos 3,5 MB en total; en `dist/` cada una se descarga al necesitarla. Contrapartida: si cambia un texto hay que regrabarlo, y el archivo autónomo pasa de 1,2 a unos 5,7 MB.
+
+**ADR-9. Mandos rediseñados para quien no juega.** Aceptada. A y D giran en lugar de desplazar, ↑ y ↓ suben y bajan, el ratón gira arrastrando sin capturar el cursor y G activa un piloto automático que usa los mismos ejes que la persona. Contrapartida: el desplazamiento lateral pasa a Z y X, y girar mucho exige varios arrastres.
+
+**ADR-10. Funciones de juego sin supervivencia.** Aceptada. Misiones, cebo, foto, noche, cuestionario y guardado se apoyan en datos y sistemas que ya existían. Se descartan batería, oxígeno y daños: castigarían a quien viene a aprender. También multijugador y realidad virtual, por coste frente a valor. Contrapartida: el guardado vive en un solo navegador.
+
+**ADR-11. Wikipedia como complemento, no como fuente.** Aceptada. Las fichas siguen apoyándose en bases de datos y artículos científicos; Wikipedia añade contexto y se avisa cuando no coincide. Los datos incluidos funcionan siempre; la consulta en directo solo es posible fuera de un iframe aislado. Contrapartida: los resúmenes incluidos envejecen y hay que revisarlos a mano (`seen` en `wikipedia.js`).
+
+## Rendimiento
+
+- **Web Worker**: los bloques se calculan fuera del hilo principal (`ocean/terrain.worker.js`), hasta tres a la vez. Medido: unos 21 ms por bloque denso en la primera ejecución y 0,95 ms en caliente. Lo que evita es sobre todo el tirón inicial. Si el navegador no permite workers, se calcula uno por fotograma.
+- **Shader del relieve**: era cerca del 80 % del fotograma. Reutilizar lecturas las baja de 15 a 9 por píxel, y en calidad reducida a 2. Medido por software en el Abismo Challenger, calidad reducida, 1088×612: de 320 a 167 ms por fotograma.
+- **LOD**: relieve en bloques de 40 m con tres densidades; cada especie, con dos geometrías que se reparten por distancia.
+- **Instancias**: fauna, rocas, nódulos, partículas y haces. Medido: 30-45 llamadas de dibujo y 43 000-150 000 triángulos por fotograma en calidad reducida.
+- **Carga progresiva**: el motor va en un paquete aparte,  cada especie se construye la primera vez que aparece.
+- **Memoria GPU**: las geometrías del relieve se reciclan. Medido: 94-95 geometrías y 13 texturas, estables tras tres vueltas completas por los 11 puntos de interés.
+- **Calidad**: alta, media, reducida y automática. Además la resolución interna baja si no se alcanzan unos 40 fps y se recupera después.
+- **Pausa**: al ocultar la pestaña se pausa la simulación.
+
+## Pruebas
+
+`tests/*.test.js` corre en Node. `tests/e2e/` usa Playwright con WebGL por software, y cada prueba falla también si la página lanza un error. `.github/workflows/ci.yml` ejecuta lint, pruebas, compilación y navegador en cada push a `main` y en cada pull request.
+
+## Accesibilidad
+
+Diálogos nativos `<dialog>`, foco visible, controles con nombre, avisos en regiones `aria-live`, narración siempre en texto y `prefers-reduced-motion` respetado en cámara y transiciones. Las marcas de procedencia combinan símbolo, texto y color. Todo el pilotaje se puede hacer solo con teclado. El pilotaje 3D en sí no es accesible con lector de pantalla; el catálogo, los datos y el documental en texto sí se pueden leer.

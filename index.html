@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" data-state="loading">
+<head>
+<meta charset="utf-8">
+<title>Mariana Deep Explorer</title>
+<meta name="claude:search" content="Simulador 3D en el navegador de una inmersión a la fosa de las Marianas. Se pilota un sumergible científico desde la superficie del Pacífico hasta el Abismo Challenger, con fauna animada, HUD científico, sónar, mapa, catálogo de especies y un modo documental narrado. Interfaz oscura con cian sobre un océano que pierde la luz al bajar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Expedición virtual en 3D a la Fosa de las Marianas, con datos científicos contrastados.">
+<meta name="theme-color" content="#030a12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23041622'/%3E%3Cpath d='M4 9h7l5 16 5-16h7' fill='none' stroke='%234fdcf2' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="Vista 3D de la expedición"></canvas>
+<div id="fade" aria-hidden="true"></div>
+
+<main id="title">
+  <div class="title-copy">
+    <h1>Mariana Deep Explorer</h1>
+    <p class="lead">Baja de la superficie del Pacífico al Abismo Challenger, a 10 935 metros, con un sumergible científico.</p>
+ <button type="button" id="resume" data-action="resume-dive" hidden><b>Continuar expedición</b><span></span></button>
+    <div class="modes" role="group" aria-label="Elige un modo">
+      <button type="button" data-mode="documentary"><b>Documental</b><span>Recorrido narrado de 13 paradas. Unos 5 minutos.</span></button>
+      <button type="button" data-mode="explore"><b>Exploración</b><span>Pilotas tú, sin ruta obligatoria.</span></button>
+      <button type="button" data-mode="science"><b>Científico</b><span>Exploración con perfiles, geología y biodiversidad.</span></button>
+    </div>
+    <div class="time" role="group" aria-label="Hora de la inmersión"><span>Hora de la inmersión</span><button type="button" data-time="day" aria-pressed="true">Día</button><button type="button" data-time="night" aria-pressed="false">Noche</button></div>
+    <p class="title-foot"><button type="button" class="link" data-open="method">Qué es real y qué es simulado</button><button type="button" class="link" data-open="help">Controles</button><button type="button" class="link" data-action="fullscreen">Pantalla completa</button></p>
+  </div>
+</main>
+
+<button type="button" id="skip" data-action="skip" hidden>Omitir embarque</button>
+
+<section id="hud" aria-label="Instrumentos" hidden>
+  <header id="phase">
+    <p id="phase-n"></p>
+    <h2 id="phase-name"></h2>
+    <p id="phase-light"></p>
+  </header>
+
+  <nav id="tools" aria-label="Herramientas">
+    <button type="button" data-action="sonar" title="Sónar (Q)"><svg viewBox="0 0 24 24"><path d="M12 20a8 8 0 1 1 8-8M12 16a4 4 0 1 1 4-4"/><circle cx="12" cy="12" r="1"/></svg><span>Sónar</span></button>
+    <button type="button" data-action="lamps" title="Focos (L)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h5l4-3v12l-4-3H4zM16 8l4-2M16 12h5M16 16l4 2"/></svg><span>Focos</span></button>
+    <button type="button" data-action="camera" title="Cámara (C)"><svg viewBox="0 0 24 24"><path d="M4 7h11v10H4zM15 11l5-3v8l-5-3"/></svg><span>Cámara</span></button>
+    <button type="button" data-action="map" title="Mapa (M)"><svg viewBox="0 0 24 24"><path d="M3 6h5l4 13 4-13h5"/></svg><span>Mapa</span></button>
+    <button type="button" data-action="catalog" title="Catálogo (B)"><svg viewBox="0 0 24 24"><path d="M3 12c4-6 10-6 14 0-4 6-10 6-14 0zM17 12l4-4v8z"/><circle cx="7.5" cy="11" r=".6"/></svg><span>Catálogo</span></button>
+    <button type="button" class="wide" data-action="missions" title="Misiones (O)"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-2.5 3.5L17 12H6"/></svg><span>Misiones</span></button>
+    <button type="button" class="wide" data-action="photo" title="Foto (K)"><svg viewBox="0 0 24 24"><path d="M4 8h4l1.5-2.5h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Foto</span></button>
+    <button type="button" data-action="audio" title="Sonido (N)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16 9c1.6 1.8 1.6 4.2 0 6M18.5 6.5c3 3.2 3 7.8 0 11"/></svg><span>Sonido</span></button>
+    <button type="button" data-action="fullscreen" title="Pantalla completa (F)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Pantalla</span></button>
+    <button type="button" data-action="pause" title="Pausa (Esc)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><span>Pausa</span></button>
+  </nav>
+
+  <div id="ribbon" aria-hidden="true"><div class="track"></div><i id="ribbon-max"></i><i id="ribbon-now"></i></div>
+
+  <dl id="telemetry">
+    <div class="depth"><dt>Profundidad</dt><dd><b id="t-depth">0</b> m</dd></div>
+    <div><dt>Presión <i data-prov="estimated"></i></dt><dd><b id="t-pressure"></b> atm</dd></div>
+    <div><dt>Temperatura <i data-prov="estimated"></i></dt><dd><b id="t-temp"></b> °C</dd></div>
+    <div><dt>Velocidad <i data-prov="simulated"></i></dt><dd><b id="t-speed"></b> m/s</dd></div>
+    <div><dt>Altura sobre el fondo <i data-prov="simulated"></i></dt><dd><b id="t-alt"></b></dd></div>
+    <div class="coords"><dt>Coordenadas <i data-prov="simulated"></i></dt><dd id="t-geo"></dd></div>
+    <div><dt>Tiempo de expedición <i data-prov="simulated"></i></dt><dd id="t-time"></dd></div>
+  </dl>
+
+  <fieldset id="warp"><legend>Ritmo del tiempo</legend><div></div><p id="warp-note" role="status"></p></fieldset>
+
+  <div id="markers" aria-hidden="true"></div>
+  <div id="bracket" hidden><span></span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/></svg></div>
+  <button type="button" id="prompt" data-action="interact" hidden><kbd>E</kbd><span></span></button>
+  <div id="milestone" role="status"><b></b><span></span></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="side">
+    <aside id="intro" aria-live="polite" hidden><h3></h3><p class="sci"></p><p class="text"></p></aside>
+    <aside id="wiki" aria-label="Wikipedia" hidden><button type="button" aria-expanded="false"><b aria-hidden="true">W</b><span></span><i aria-hidden="true"></i></button><div class="body"></div></aside>
+  </div>
+  <aside id="perf" aria-label="Rendimiento" hidden></aside>
+  <div id="science" hidden></div>
+  <aside id="card" aria-label="Ficha científica" hidden></aside>
+
+  <section id="caption" aria-label="Narración" hidden>
+    <div class="caption-text"><p id="caption-n"></p><h3 id="caption-title"></h3><p id="caption-body" aria-live="polite"></p></div>
+    <div class="caption-controls">
+      <button type="button" data-action="tour-prev">Anterior</button><button type="button" data-action="tour-pause" aria-pressed="false">Detener aquí</button><button type="button" data-action="tour-next">Siguiente</button>
+      <button type="button" data-action="tour-voice" aria-pressed="false">Voz</button><button type="button" data-action="take-control">Tomar los mandos</button>
+    </div>
+  </section>
+
+  <button type="button" id="pilot" data-action="autopilot" aria-pressed="false"><kbd>G</kbd><span>Piloto automático<small></small></span></button>
+  <div id="pad" aria-hidden="true">
+    <div class="wasd"><button type="button" tabindex="-1" data-hold="forward:1" title="Avanzar">W</button><button type="button" tabindex="-1" data-hold="turn:-1" title="Girar a la izquierda">A</button><button type="button" tabindex="-1" data-hold="forward:-1" title="Retroceder">S</button><button type="button" tabindex="-1" data-hold="turn:1" title="Girar a la derecha">D</button><span>Avanzar y girar</span></div>
+    <div class="lift"><button type="button" tabindex="-1" data-hold="up:1" title="Subir">↑</button><button type="button" tabindex="-1" data-hold="up:-1" title="Bajar">↓</button><span>Subir y bajar</span></div>
+  </div>
+  <div id="coach" role="status" hidden><p class="n"></p><p class="line"></p><button type="button" data-action="coach-skip">Omitir guía</button></div>
+
+  <div id="touch">
+    <div id="stick" aria-label="Avanzar y girar"><i></i></div>
+    <div class="vertical"><button type="button" data-hold="up:1">Subir</button><button type="button" data-hold="up:-1">Bajar</button></div>
+    <button type="button" data-action="sample" class="sample">Muestra</button>
+  </div>
+</section>
+
+<dialog id="pause" aria-labelledby="pause-h"></dialog>
+<dialog id="catalog" aria-labelledby="catalog-h"></dialog>
+<dialog id="map" aria-labelledby="map-h"></dialog>
+<dialog id="help" aria-labelledby="help-h"></dialog>
+<dialog id="method" aria-labelledby="method-h"></dialog>
+<dialog id="missions" aria-labelledby="missions-h"></dialog>
+<dialog id="scale" aria-labelledby="scale-h"></dialog>
+<dialog id="quiz" aria-labelledby="quiz-h"></dialog>
+<dialog id="photo" aria-labelledby="photo-h"></dialog>
+<dialog id="finish" aria-labelledby="finish-h"></dialog>
+
+<div id="loading" role="status"><p>Preparando la inmersión</p><div><i></i></div></div>
+<noscript><p class="fatal">Esta experiencia necesita JavaScript y WebGL 2.</p></noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

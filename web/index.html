@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mariana Deep Explorer</title>
+<meta name="claude:search" content="Web de presentación de Mariana Deep Explorer, un simulador 3D gratuito que baja de la superficie del Pacífico al Abismo Challenger. Se recorre como una inmersión, con capturas a pantalla completa, un gráfico de las especies por profundidad, los controles y las fuentes. Un botón abre el simulador en el navegador.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Baja a 10 935 metros en un sumergible científico. Simulador 3D gratuito de la fosa de las Marianas, en el navegador y en español.">
+<meta name="theme-color" content="#06141f">
+<meta property="og:title" content="Mariana Deep Explorer">
+<meta property="og:description" content="Baja a 10 935 metros en un sumergible científico, desde el navegador.">
+<meta property="og:type" content="website">
+<!--compartir-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23041622'/%3E%3Cpath d='M4 9h7l5 16 5-16h7' fill='none' stroke='%234fdcf2' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="archivo.woff2" crossorigin>
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header>
+  <a class="brand" href="#inicio">Mariana Deep Explorer</a>
+  <nav aria-label="Secciones"><a href="#descenso">El descenso</a><a href="#especies">Especies</a><a href="#pilotar">Cómo se pilota</a><a href="#datos">Datos</a></nav>
+  <a class="go small" href="simulador/index.html">Abrir simulador</a>
+</header>
+
+<main id="contenido">
+  <section id="inicio" class="scene hero">
+    <img src="img/hero.webp" width="1600" height="900" alt="El sumergible, blanco y naranja, flota en el Pacífico junto al buque de apoyo" fetchpriority="high">
+    <div class="copy">
+      <h1>Baja al punto más profundo del océano</h1>
+      <p>Mariana Deep Explorer es un simulador 3D de la fosa de las Marianas. Entras en el sumergible, cierras la escotilla y desciendes 10 935 metros.</p>
+      <a class="go" href="simulador/index.html">Iniciar la inmersión</a>
+      <small>Gratis, en español y sin instalar nada. Mejor en un ordenador con tarjeta gráfica; también funciona en el móvil.</small>
+    </div>
+  </section>
+
+  <div id="descenso">
+    <section class="scene" data-depth="120"><img loading="lazy" src="img/macarelas.webp" width="1600" height="900" alt="Banco de macarelas entre rayos de sol"><div class="copy"><h2>Zona epipelágica</h2><b>0 a 200 m</b><p>La capa iluminada. El agua apaga primero el rojo y te va dejando a solas con el azul.</p></div></section>
+    <section class="scene right" data-depth="800"><img loading="lazy" src="img/calamar.webp" width="1600" height="900" alt="Calamar gigante a la luz de los focos"><div class="copy"><h2>Zona mesopelágica</h2><b>200 a 1 000 m</b><p>Penumbra. Nadie fotografió vivo a un calamar gigante en su hábitat hasta 2004, a 900 metros.</p></div></section>
+    <section class="scene" data-depth="3700"><img loading="lazy" src="img/medusa.webp" width="1600" height="900" alt="Medusa del género Crossota con los tentáculos extendidos"><div class="copy"><h2>Zona batipelágica</h2><b>1 000 a 4 000 m</b><p>Ya no llega el sol. La única luz es la de los animales y la de tus focos.</p></div></section>
+    <section class="scene right" data-depth="5567"><img loading="lazy" src="img/holoturia.webp" width="1600" height="900" alt="Holoturia violeta sobre el fango"><div class="copy"><h2>Llanura abisal</h2><b>4 000 a 6 000 m</b><p>Fango caído grano a grano durante unos 180 millones de años. Más al norte se abre la fosa.</p></div></section>
+    <section class="scene right" data-depth="7400"><img loading="lazy" src="img/caracol.webp" width="1600" height="900" alt="Pez caracol de las Marianas nadando sobre rocas"><div class="copy"><h2>Zona hadal</h2><b>6 000 a 10 850 m</b><p>El pez caracol no tiene escamas, parece frágil y es el gran depredador de su tramo.</p></div></section>
+    <section class="scene right low" data-depth="10935"><img loading="lazy" src="img/challenger.webp" width="1600" height="900" alt="El sumergible ilumina el fondo del Abismo Challenger"><div class="copy"><h2>Abismo Challenger</h2><b>10 935 ± 6 m</b><p>Una presión más de mil cien veces mayor que en la superficie. Y aun así, hay vida.</p></div></section>
+  </div>
+
+  <section id="especies" class="band">
+    <h2>Quién vive a cada profundidad</h2>
+    <p class="lead">Once animales reales. Cada uno aparece solo en el rango donde se ha documentado.</p>
+    <div class="axis" aria-hidden="true"><span>0 m</span><span>5 000 m</span><span>10 935 m</span></div>
+    <ul class="ranges"><!--especies--></ul>
+  </section>
+
+  <section class="modes">
+    <div class="band">
+      <h2>Tres maneras de bajar</h2>
+      <dl>
+        <div><dt>Documental</dt><dd>Un narrador te lleva por 13 paradas, de la superficie al fondo. Solo tienes que mirar.</dd></div>
+        <div><dt>Exploración</dt><dd>Pilotas tú. Identificas especies, tomas muestras, cumples 12 misiones y sigues otro día donde lo dejaste.</dd></div>
+        <div><dt>Científico</dt><dd>Lo mismo, con perfiles de presión, temperatura, densidad y sonido, y datos de geología.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="pilotar" class="band pilot">
+    <figure><img loading="lazy" src="img/cabina.webp" width="1600" height="900" alt="Pantalla del simulador: medusa identificada, telemetría y mandos"><figcaption>Así se ve durante una inmersión, a 3 700 metros.</figcaption></figure>
+    <div>
+      <h2>Se aprende en cuatro gestos</h2>
+      <ul class="keys">
+        <li><kbd>G</kbd><span>El piloto automático te lleva hasta el fondo</span></li>
+        <li><kbd>↓</kbd><kbd>↑</kbd><span>Bajar y subir</span></li>
+        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Avanzar y girar</span></li>
+        <li><kbd>Clic</kbd><span>Identificar al animal que tienes delante</span></li>
+      </ul>
+      <p>En el móvil hay palanca y botones táctiles. Una guía te enseña los mandos la primera vez.</p>
+    </div>
+  </section>
+
+  <section class="scene right night">
+    <img loading="lazy" src="img/noche.webp" width="1600" height="900" alt="El sumergible en superficie, de noche, con la luna reflejada en el agua">
+    <div class="copy"><h2>También de noche</h2><p>Con la oscuridad, los peces linterna suben desde más de 700 metros hasta casi la superficie. Elige la hora en la portada y sal a buscarlos.</p></div>
+  </section>
+
+  <section id="datos" class="band facts">
+    <div><h2>Qué es real y qué no</h2><p class="lead">Cada dato del simulador indica de dónde sale.</p></div>
+    <ul>
+      <li><b>Medido</b>La profundidad máxima y los rangos de las especies vienen de estudios publicados y de organismos como NOAA y JAMSTEC.</li>
+      <li><b>Calculado</b>La presión usa la ecuación de la UNESCO. La temperatura y la luz siguen un perfil típico.</li>
+      <li><b>Recreado</b>El relieve imita la forma de la fosa, pero no es su batimetría real. Los animales son modelos aproximados y mucho más abundantes que en la realidad.</li>
+    </ul>
+    <p class="refs">Fuentes principales: <a href="https://repository.library.noaa.gov/view/noaa/33477">Greenaway et al. 2021</a>, <a href="https://doi.org/10.11646/zootaxa.4358.1.7">Gerringer et al. 2017</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1559985">Kubodera y Mori 2005</a> y <a href="https://oceanexplorer.noaa.gov/okeanos/explorations/ex1605/dailyupdates/apr24.html">NOAA Ocean Exploration</a>. La lista completa está dentro del simulador.</p>
+  </section>
+
+  <section class="last"><h2>La escotilla está abierta</h2><a class="go" href="simulador/index.html">Iniciar la inmersión</a></section>
+</main>
+
+<footer>
+  <p>Mariana Deep Explorer es un proyecto educativo. Hecho con Three.js, GSAP y Vite. Narración sintetizada con Kokoro-82M. Los datos de Wikipedia se usan con licencia CC BY-SA 4.0.</p>
+  <p>El simulador guarda tu progreso solo en tu navegador y puede consultar Wikipedia mientras exploras. Esta web no usa cookies ni analítica.</p>
+</footer>
+<div id="gauge" aria-hidden="true" hidden><b>0</b> m<i></i></div>
+<script src="web.js"></script>
+</body>
+</html>
