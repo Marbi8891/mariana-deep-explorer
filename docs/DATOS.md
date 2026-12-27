@@ -1,6 +1,6 @@
 # Datos y procedencia
 
-La fuente de verdad es `src/scientific-data/`. Las pruebas impiden que un animal aparezca fuera de su rango documentado.
+Este documento cubre las Marianas; el mar Rojo está en [EXPEDICIONES.md](EXPEDICIONES.md). La fuente de verdad es `src/expeditions/`. Las pruebas impiden que un animal aparezca fuera de su rango documentado.
 
 | Marca | Significado |
 |---|---|

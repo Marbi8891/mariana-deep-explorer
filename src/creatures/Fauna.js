@@ -150,6 +150,7 @@ class Population {
       if (s.habitat === 'demersal') m.p.y = Math.max(m.p.y, -seafloorDepth(m.p.x, m.p.z) + 0.08);
       return;
     }
+    if (this.model.gait === 'still') return;
     if (m.timer <= 0) {
       m.timer = rand(4, 10);
       m.goal.set(rand(-1, 1), s.habitat === 'benthic' ? 0 : rand(-0.25, 0.25), rand(-1, 1)).normalize();
@@ -162,7 +163,7 @@ class Population {
     if (s.habitat !== 'benthic' && v.length() < keep) { m.goal.copy(v).normalize(); m.flee = 1.5; }
     m.flee = Math.max(0, m.flee - dt);
     m.d.lerp(m.goal, Math.min(1, dt * (m.flee ? 1.8 : 0.45))).normalize();
-    const speed = { fish: 0.22, squid: 0.35, jelly: 0.08, crawl: 0.012, legs: 0.2 }[this.model.gait] * (m.flee ? 4 : 1);
+    const speed = { fish: 0.22, squid: 0.35, jelly: 0.08, crawl: 0.012, legs: 0.2, still: 0, ripple: 0.2 }[this.model.gait] * (m.flee ? 4 : 1);
     if (this.model.gait === 'jelly') { m.p.y += Math.sin(this.clock.value * 0.35 + m.phase * 9) * 0.12 * dt; m.p.addScaledVector(m.d, speed * dt); } else m.p.addScaledVector(m.d, speed * dt);
     if (s.habitat === 'benthic') this.settle(m); else this.clamp(m.p);
   }
@@ -210,7 +211,10 @@ export class Fauna {
       p.cooldown -= dt;
       const [a, b] = p.range;
       const { habitat } = p.species;
-      const suits = depth > a - 12 && depth < b + 40 && (habitat === 'pelagic' ? altitude > 6 || p.species.nearFloor : altitude < 45);
+      const slack = Math.min(40, 8 + b * 0.15); // margen para verla llegar, menor en aguas someras
+      const { near } = p.species;
+      const home = !near || Math.hypot(ctx.position.x - near.x, ctx.position.z - near.z) < near.radius;
+      const suits = home && depth > a - 12 && depth < b + slack && (habitat === 'pelagic' ? altitude > 6 || p.species.nearFloor : altitude < 45 && depth + altitude < b + slack);
       if (p.active) {
         p.update(dt, ctx, this.hiDistance);
         if (p.nearest > 62 + p.scale * 2 || (!suits && p.nearest > 40)) { p.retire(); p.cooldown = rand(1, 4); }

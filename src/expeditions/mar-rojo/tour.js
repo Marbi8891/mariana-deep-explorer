@@ -1,0 +1,23 @@
+/** Guion del documental. Los campos se explican en src/expeditions/marianas/tour.js. */
+export const TOUR = [
+  { title: 'Entre dos desiertos', x: 1790, z: 0, depth: 0.55, yaw: -Math.PI / 2, go: 0, cam: 'orbit', radius: 14, height: 2.2,
+    text: 'Golfo de Áqaba, en el extremo norte del mar Rojo. A un lado, Arabia. Al otro, el Sinaí. Ante nosotros, montañas sin un solo árbol. Pero justo debajo, a pocos metros de la arena, empieza uno de los lugares más vivos del planeta.' },
+  { title: 'La nube naranja', x: 1886, z: 6, alt: 4.5, go: 13, meet: 'squamipinnis', at: 8,
+    text: 'El arrecife. Una nube de antias se alimenta de plancton sobre el coral. Todas nacen hembras. Un solo macho reúne el harén. Y si un día desaparece, la mayor de ellas cambia de sexo y ocupa su lugar.' },
+  { title: 'Vecinos del coral', x: 1893, z: -22, alt: 3.6, go: 9, meet: 'miles', at: 6,
+    text: 'Aquí nadie tiene prisa. El pez león abre sus aletas como abanicos y avanza despacio. No le hace falta correr: sus espinas llevan un veneno muy potente. Desde este mar ha llegado al Mediterráneo, por el canal de Suez.' },
+  { title: 'El gigante tranquilo', x: 1840, z: 34, alt: 5, go: 11, meet: 'undulatus', at: 9,
+    text: 'Bajo la cresta del arrecife vive el pez napoleón. Puede medir más de dos metros y cumplir treinta y dos años. Crece despacio, y la pesca lo alcanza antes de que pueda recuperarse. Por eso está en peligro de extinción.' },
+  { title: 'El arrecife sin sol', x: 1716, z: -30, alt: 5, go: 13, meet: 'minuscula', at: 7,
+    text: 'Ciento cincuenta metros. La luz se acaba, y los corales que vivían de ella se han quedado atrás. Pero el arrecife no termina. Estos corales no tienen algas: cazan. Construyen repisas en la penumbra. Nadie había descrito este arrecife hasta 2025.' },
+  { title: 'Un mar sin frío', x: 1040, z: -26, depth: 600, go: 15, meet: 'pterotum', at: 7,
+    text: 'En el océano abierto, a esta profundidad haría frío. Aquí, no. El mar Rojo se queda en veintiún grados hasta el fondo. Los peces linterna digieren deprisa en esta agua templada. Y por eso, cada noche, casi todos tienen que subir a comer.' },
+  { title: 'El visitante del Pella', x: 860, z: 20, depth: 850, go: 12, meet: 'oualaniensis', at: 9,
+    text: 'Octubre de 2020. Un robot explora un transbordador hundido en este golfo, a ochocientos cincuenta metros. Y de la oscuridad sale un calamar más grande que una persona. El encuentro que contemplamos es una simulación. Aquel fue real.' },
+  { title: 'La gran pendiente', x: 372, z: -40, alt: 9, yaw: -Math.PI / 2, go: 14, meet: 'omanensis', at: 7, sonar: true,
+    text: 'Descendemos junto a la ladera más empinada del golfo. Por estas fallas, Arabia se desliza junto al Sinaí. El cazón ojigrande patrulla el talud. En el mar Rojo se ha grabado a más de dos mil quinientos metros.' },
+  { title: 'Una orilla en el fondo', x: 18, z: 26, alt: 4.6, yaw: -Math.PI / 2, go: 14, meet: 'plesionika', at: 9,
+    text: 'Mil setecientos setenta metros. Y ante nosotros, una orilla. No es un espejismo. Es un lago dentro del mar, con su playa de microbios, naranja y gris. Los camarones esperan en el borde. Saben que la salmuera les traerá comida.' },
+  { title: 'El lago de salmuera', x: 2, z: 4, alt: 3.2, yaw: Math.PI / 2, go: 9, meet: 'anguila', at: 6.5, cam: 'orbit', radius: 10, height: 2.8, final: true,
+    text: 'Cuatro veces más sal que el agua que nos rodea, y nada de oxígeno. Es tan densa que flotamos sobre ella. Los animales que entran, mueren. Y sin embargo, esta anguila hunde la cabeza una y otra vez. Bajo ese espejo duermen mil doscientos años de riadas, terremotos y tsunamis. El mar también guarda memoria.' },
+];

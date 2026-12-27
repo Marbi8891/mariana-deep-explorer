@@ -13,6 +13,7 @@ Simulador 3D de una inmersión a la fosa de las Marianas, de la superficie del P
 - **Tres modos**: documental narrado de 13 paradas, exploración libre y modo científico con perfiles de presión, temperatura, densidad y sonido.
 - **Once especies reales**, cada una solo en su rango de profundidad documentado, con ficha y fuentes.
 - **Datos con procedencia**: cada cifra indica si está medida, estimada, simulada o recreada.
+- **Expediciones**: fosa de las Marianas y mar Rojo, cada una con su dirección, sus datos y su progreso ([cómo añadir otra](docs/EXPEDICIONES.md)).
 - **Sumergible con ingeniería real**: esfera de titanio, espuma sintáctica, diez propulsores, lastres y brazos hidráulicos que recogen las muestras.
 - **Piloto automático, 12 misiones, inmersión nocturna, cebo, foto, cuestionario** y guardado de la partida.
 - **Wikipedia en contexto**, con aviso cuando no coincide con la fuente científica.
@@ -35,7 +36,7 @@ El razonamiento completo, con alternativas y contrapartidas, está en [docs/ARQU
 
 ## Calidad
 
-- **32 pruebas** de física, relieve, datos y lógica, y **33 en navegador**, que recorren la expedición completa.
+- **52 pruebas** de física, relieve, datos y lógica, y **40 en navegador**, que recorren cada expedición completa.
 - **Accesibilidad**: auditoría automática WCAG 2.2 AA con axe en la web y en las ventanas del simulador.
 - **Seguridad**: política de seguridad de contenido (CSP) sin código en línea, `npm audit` en cada cambio y Dependabot.
 - **Privacidad**: sin cookies ni analítica. El progreso se guarda solo en el navegador.
@@ -79,7 +80,8 @@ Para depurar: `?debug` deja la aplicación en `window.__app` y `?manual` detiene
 
 ```text
 src/
-  scientific-data/   especies, zonas, puntos de interés, fuentes
+  expeditions/       una carpeta por lugar: relieve, agua, especies, documental, fuentes
+  scientific-data/   etiquetas de procedencia
   physics/           agua de mar, relieve y dinámica (sin Three.js)
   ocean/ creatures/ submarine/ scenes/   lo que se ve
   navigation/        entrada, piloto automático, ritmo del tiempo, documental

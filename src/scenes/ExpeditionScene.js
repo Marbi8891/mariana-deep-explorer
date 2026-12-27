@@ -7,6 +7,8 @@ import { Particles } from '../ocean/Particles.js';
 import { Seafloor } from '../ocean/Seafloor.js';
 import { NIGHT } from '../ocean/sky.js';
 import { Bait } from '../interactions/Bait.js';
+import { Brine } from '../ocean/Brine.js';
+import { Coast } from '../ocean/Coast.js';
 import { SupportShip } from '../ocean/SupportShip.js';
 import { Submarine } from '../submarine/Submarine.js';
 import { Fauna } from '../creatures/Fauna.js';
@@ -29,6 +31,8 @@ export class ExpeditionScene {
     this.shafts = new LightShafts(scene, this.water);
     this.seafloor = new Seafloor(scene);
     this.ship = new SupportShip(scene, place.ship.x, place.ship.z);
+    if (place.brine) this.brine = new Brine(scene);
+    if (place.coast) this.coast = new Coast(scene);
     this.sub = new Submarine(scene, place.relief.start);
     this.particles = new Particles(scene, this.sub.lamps);
     this.fauna = new Fauna(scene);
@@ -65,6 +69,8 @@ export class ExpeditionScene {
     this.particles.update(dt, -cam.y, above, time, sub.apparent, water);
     this.seafloor.update(sub.position);
     this.ship.update(dt, time, -cam.y);
+    this.brine?.update(time, sub);
+    this.coast?.update(-cam.y);
     const d = sub.dynamics;
     sub.model.cabin.update(dt, { depth: d.depth, altitude: d.altitude, position: d.position, yaw: sub.yaw, contacts: this.fauna.contacts(), heading: ((-sub.yaw * 180) / Math.PI % 360 + 360) % 360, daylight: water.daylight, lamp: sub.lamps.level });
     this.fauna.update(dt, context);

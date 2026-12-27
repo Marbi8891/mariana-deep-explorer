@@ -1,25 +1,12 @@
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { loft, fin, tentacle, ball, paint } from '../assets/loft.js';
+import { merge, tail, mix, eyes, pectorals } from './parts.js';
+import { RED_SEA } from './redSea.js';
 
 /**
  * Modelos procedurales de la fauna. Longitud unidad, cabeza hacia +Z. Cada constructor recibe `hi` (0 o 1) y devuelve
  * una geometría única: el nivel bajo tiene alrededor de una quinta parte de los triángulos.
  */
-const merge = (list) => { const g = mergeGeometries(list); list.forEach((x) => x.dispose()); g.computeBoundingSphere(); return g; };
-const tail = (pow = 1.6) => (x, y, z) => Math.max(0, 0.5 - z) ** pow;
-const mix = (a, b, t) => { const k = Math.min(1, Math.max(0, t)); const c = (s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k) << s; return c(16) | c(8) | c(0); };
-
-function eyes(parts, x, y, z, r, iris, hi, flex) {
-  for (const s of [-1, 1]) {
-    parts.push(paint(ball(s * x, y, z, r, hi ? 14 : 6), iris, flex));
-    parts.push(paint(ball(s * (x + r * 0.3), y, z + r * 0.08, r * 0.82, hi ? 14 : 5), 0x020304, flex));
-  }
-}
-function pectorals(parts, x, y, z, len, color, flex, droop = 0.5) {
-  for (const s of [-1, 1]) parts.push(paint(fin([[z, 0], [z - len * 0.5, 0.02 + len * 0.18], [z - len, -len * 0.1], [z - len * 0.4, -len * 0.22]], 4).rotateZ(s * (Math.PI / 2 - droop)).translate(s * x, y, 0), color, flex));
-}
-
 function decapterus(hi) {
   const f = tail(1.7);
   const body = loft([[0.5, 0, 0.004, 0.004], [0.42, 0, 0.038, 0.03], [0.26, 0, 0.076, 0.056], [0.05, 0, 0.086, 0.06], [-0.2, 0, 0.058, 0.038], [-0.36, 0, 0.018, 0.014], [-0.4, 0, 0.014, 0.012]], hi ? 28 : 9, hi ? 18 : 7);
@@ -250,4 +237,6 @@ export const MODELS = {
   swirei: { build: swirei, skin: 'jelly', grain: 11, gill: 0.25, gait: 'fish', amp: 0.12, freq: 4.2, wave: 6.5, glow: 0, roughness: 0.32, metalness: 0, translucent: true },
   hirondellea: { build: hirondellea, skin: 'shell', grain: 26, gait: 'legs', amp: 0.07, freq: 22, wave: 9, glow: 0, roughness: 0.35, metalness: 0 },
   elpidiidae: { build: elpidiidae, skin: 'warts', grain: 20, gait: 'crawl', amp: 0.014, freq: 0.8, wave: 6, glow: 0, roughness: 0.4, metalness: 0, translucent: true },
+  pterotum: { build: ceratoscopelus, skin: 'scales', grain: 34, gill: 0.22, gait: 'fish', amp: 0.09, freq: 10, wave: 6, glow: 4, roughness: 0.32, metalness: 0.35 },
+  ...RED_SEA,
 };

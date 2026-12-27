@@ -1,4 +1,4 @@
-import { BufferGeometry, BufferAttribute, Mesh, MeshStandardMaterial, Group, InstancedMesh, Matrix4, Quaternion, Vector3, Vector4, Sphere } from 'three';
+import { BufferGeometry, BufferAttribute, Color, Mesh, MeshStandardMaterial, Group, InstancedMesh, Matrix4, Quaternion, Vector3, Vector4, Sphere } from 'three';
 import { place } from '../expeditions/active.js';
 import { PROPS, lump } from './props.js';
 import { hash2, noise2 } from '../physics/noise.js';
@@ -25,7 +25,7 @@ function buildIndex(n) {
 export function terrainMaterial(sonar, texture) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
   m.defines ??= {};
-  const { sediment, rock, stain } = place.seabed;
+  const { sediment, rock, stain, paint = '' } = place.seabed;
   const vec = (c) => `vec3(${c.map((n) => n.toFixed(4))})`;
   m.onBeforeCompile = (s) => {
     s.uniforms.uRock = { value: texture };
@@ -68,7 +68,9 @@ export function terrainMaterial(sonar, texture) {
         vec3 sediment = mix(${vec(sediment[0])}, ${vec(sediment[1])}, relief);
         vec3 rock = mix(${vec(rock[0])}, ${vec(rock[1])}, relief * relief * 1.5);
         rock = mix(rock, ${vec(stain)}, smoothstep(0.6, 0.85, big.g) * 0.4);
-        diffuseColor.rgb *= mix(rock, sediment, flatness) * (0.72 + 0.56 * fine.r);`)
+        vec3 base = mix(rock, sediment, flatness) * (0.72 + 0.56 * fine.r);
+        ${paint}
+        diffuseColor.rgb *= base;`)
       .replace('#include <normal_fragment_maps>', `
         vec3 wn2 = normalize(normalize(vWN) + slopeSum * mix(2.3, 0.75, flatness));
         normal = normalize((viewMatrix * vec4(wn2, 0.0)).xyz);`)
@@ -205,7 +207,7 @@ export class Seafloor {
     this.rocks = make(lump(3, 0.42, 3), this.material, 700);
     this.rocks.castShadow = true;
     this.props = { rocks: this.rocks };
-    for (const name of place.props) { const p = PROPS[name]; this.props[name] = make(p.geometry(), p.material(), p.max); }
+    for (const name of place.props) { const p = PROPS[name]; const mesh = make(p.geometry(), p.material(), p.max); mesh.tints = p.tints?.map((c) => new Color(c)); mesh.upright = Boolean(p.tints); this.props[name] = mesh; }
     this.lastScatter = new Vector3(Infinity, 0, 0);
   }
 
@@ -224,7 +226,9 @@ export class Seafloor {
     const put = (name, x, y, z, s, flat, h) => {
       const mesh = this.props[name];
       if (sets[name] >= mesh.instanceMatrix.count) return;
-      Q.setFromAxisAngle(E.set(h - 0.5, 1, 0.5 - h).normalize(), h * 40);
+      const lean = mesh.upright ? 0.12 : 1;
+      Q.setFromAxisAngle(E.set((h - 0.5) * lean, 1, (0.5 - h) * lean).normalize(), h * 40);
+      if (mesh.tints) mesh.setColorAt(sets[name], mesh.tints[Math.floor(h * 97) % mesh.tints.length]);
       mesh.setMatrixAt(sets[name]++, M.compose(E.set(x, y, z), Q, S.set(s, s * flat, s * (0.7 + h * 0.6))));
     };
     if (Math.abs(-ground(p.x, p.z) - p.y) < 160) {
@@ -232,7 +236,7 @@ export class Seafloor {
         const a = ci + i;
         const b = cj + j;
         if ((i * i + j * j) * C * C > R * R) continue;
-        for (let k = 0; k < 5; k++) {
+        for (let k = 0; k < (place.density ?? 5); k++) {
           const h = hash2(a * 7 + k * 131, b * 13 + k * 17);
           const h2 = hash2(a * 3 + k * 71 + 5, b * 11 - k * 37);
           const x = (a + h) * C;
@@ -246,6 +250,6 @@ export class Seafloor {
         }
       }
     }
-    for (const name of Object.keys(sets)) { this.props[name].count = sets[name]; this.props[name].instanceMatrix.needsUpdate = true; }
+    for (const name of Object.keys(sets)) { this.props[name].count = sets[name]; this.props[name].instanceMatrix.needsUpdate = true; if (this.props[name].instanceColor) this.props[name].instanceColor.needsUpdate = true; }
   }
 }

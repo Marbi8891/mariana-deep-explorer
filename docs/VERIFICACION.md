@@ -23,7 +23,7 @@ Comprobación: **P** prueba automática (`npm test`), **N** prueba en navegador 
 | 3 Mesopelágica | 200-1 000 | Penumbra, destellos, pez linterna, víbora, dragón y calamar gigante | `creatures/`, `ocean/WaterEnvironment.js` |
 | 4 Batipelágica | 1 000-4 000 | Solo focos y bioluminiscencia, *Magnapinna*, *Crossota*, monte submarino | `submarine/Lamps.js` |
 | 5 Abisal | 4 000-6 000 | Llanura, sedimento, nódulos, *Benthodytes* | `ocean/Seafloor.js` |
-| 6 Hadal | 6 000-10 850 | Laderas escalonadas, pez caracol, anfípodos | `physics/bathymetry.js` |
+| 6 Hadal | 6 000-10 850 | Laderas escalonadas, pez caracol, anfípodos | `expeditions/marianas/relief.js` |
 | 7 Challenger | desde 10 850 | Fondo plano, xenofióforos, elpídidos, registro final | `core/App.js`, `hud/Dialogs.js` |
 
 ## Requisitos
@@ -38,12 +38,12 @@ Comprobación: **P** prueba automática (`npm test`), **N** prueba en navegador 
 | 5 | Controles táctiles | `navigation/TouchControls.js` | V (solo emulación) |
 | 6 | Siete lecturas permanentes, más la altura sobre el fondo | `hud/Hud.js` | N, V |
 | 6 | Modelos simplificados y limitaciones | `physics/seawater.js`, `docs/FISICA.md` | P |
-| 7 | Once especies con ficha y modelo 3D | `scientific-data/species.js`, `creatures/` | P, V |
+| 7 | Once especies con ficha y modelo 3D | `expeditions/marianas/species.js`, `creatures/` | P, V |
 | 7 | Ningún animal fuera de su rango documentado | `spawnRange` | P |
 | 8 | 11 puntos de interés, escáner, fichas, catálogo, muestras, mapa | `interactions/`, `hud/` | N |
 | 9 | Ambiente, motores, sónar, alertas, interacción, silencio y volumen | `audio/AudioEngine.js` | — (al oído) |
 | 10 | Documental (13 paradas), exploración y científico | `navigation/`, `hud/SciencePanel.js` | N, V |
-| 11 | Cuatro etiquetas de procedencia y fuentes enlazadas | `scientific-data/provenance.js`, `sources.js` | P, V |
+| 11 | Cuatro etiquetas de procedencia y fuentes enlazadas | `scientific-data/provenance.js`, `expeditions/*/sources.js` | P, V |
 | 12 | LOD, Web Worker, carga progresiva, reciclado de memoria, calidad reducida | `ocean/Seafloor.js`, `core/quality.js`, `core/Engine.js` | N |
 | 12 | Fluidez en un ordenador convencional | `core/Engine.js` | Medido en una Intel UHD 620: véase `ARQUITECTURA.md` |
 | 12 | Wikipedia en directo | `hud/wikiLive.js` | Los 18 artículos, contra la API real |

@@ -1,0 +1,33 @@
+import { COMMON_SOURCES } from '../common/sources.js';
+
+/** Fuentes citadas en la expedición. */
+export const SOURCES = {
+  ...COMMON_SOURCES,
+  purkis2022: { title: 'Purkis et al. (2022), Communications Earth & Environment 3:146: lagos de salmuera NEOM', url: 'https://www.nature.com/articles/s43247-022-00482-x' },
+  physFind: { title: 'Phys.org (2022): hallazgo de los lagos de salmuera del golfo de Áqaba', url: 'https://phys.org/news/2022-07-rare-deep-sea-brine-pools-red.html' },
+  rariphotic2025: { title: 'Coral Reefs (2025): ecosistema de corales entre 110 y 200 m en el golfo de Áqaba', url: 'https://link.springer.com/article/10.1007/s00338-025-02696-9' },
+  eyal2015: { title: 'Eyal et al. (2015), PLOS ONE 10(6):e0128697: luz y corales de penumbra en el golfo de Áqaba', url: 'https://doi.org/10.1371/journal.pone.0128697' },
+  warming2024: { title: 'Climatic Change (2024): temperatura del golfo de Áqaba según la profundidad', url: 'https://link.springer.com/article/10.1007/s10584-024-03765-8' },
+  paldor1979: { title: 'Paldor y Anati: variación estacional de temperatura y salinidad en el golfo de Áqaba', url: 'https://cris.huji.ac.il/en/publications/seasonal-variations-of-temperature-and-salinity-in-the-gulf-of-el/' },
+  thermocline2006: { title: 'Oceanologia (2006): temperatura y nutrientes de los primeros 400 m del golfo de Áqaba', url: 'https://agro.icm.edu.pl/agro/element/bwmeta1.element.agro-article-61b423bd-2ede-4879-a552-4f61856e48b6/c/482manas.pdf' },
+  stambler2006: { title: 'Stambler (2006), Journal of Geophysical Research 111: luz en el golfo de Áqaba', url: 'https://earthref.org/ERR/97219' },
+  unesco2024: { title: 'UNESCO: arrecifes saudíes del golfo de Áqaba y el mar Rojo (lista indicativa)', url: 'https://whc.unesco.org/en/tentativelists/6701' },
+  fbSquamipinnis: { title: 'FishBase: Pseudanthias squamipinnis', url: 'https://fishbase.se/summary/6568' },
+  fbBicinctus: { title: 'FishBase: Amphiprion bicinctus', url: 'https://www.fishbase.se/summary/11837' },
+  fpBicinctus: { title: 'Fishipedia: Amphiprion bicinctus', url: 'https://www.fishi-pedia.com/fishes/amphiprion-bicinctus' },
+  hosts2021: { title: 'Marine Biodiversity Records (2021): anémonas que alojan al pez payaso del mar Rojo', url: 'https://link.springer.com/10.1186/s41200-021-00216-6' },
+  fbMiles: { title: 'FishBase: Pterois miles', url: 'https://www.fishbase.se/summary/7797' },
+  fbUndulatus: { title: 'FishBase: Cheilinus undulatus', url: 'https://fishbase.se/summary/5604' },
+  fmUndulatus: { title: 'Florida Museum: Humphead wrasse', url: 'https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/humphead-wrasse' },
+  dypvik2013: { title: 'Dypvik y Kaartvedt (2013), Deep-Sea Research I 72:9-16: migración de Benthosema pterotum en el mar Rojo', url: 'https://sindex.sdl.edu.sa/esploro/outputs/journalArticle/Vertical-migration-and-diel-feeding-periodicity/9946009608331' },
+  dsl2023: { title: 'Environmental Microbiome (2023): capas de dispersión profunda del mar Rojo', url: 'https://link.springer.com/10.1186/s40793-023-00542-5' },
+  fbPterotum: { title: 'FishBase: Benthosema pterotum', url: 'https://www.fishbase.se/summary/10238' },
+  livescience2021: { title: 'Live Science (2021): calamar gigante junto al pecio del Pella', url: 'https://livescience.com/purpleback-flying-squid-red-sea' },
+  iflsPella: { title: 'IFLScience (2021): el calamar de unos dos metros del Pella', url: 'https://www.iflscience.com/identity-of-mystery-giant-squid-that-gatecrashed-shipwreck-search-revealed-61403' },
+  semanaPella: { title: 'Semana (2021): el Pella, a unos 850 metros', url: 'https://www.semana.com/mundo/articulo/video-las-impresionantes-imagenes-de-un-calamar-gigante-captado-en-el-mar-rojo/202133/' },
+  slOualaniensis: { title: 'SeaLifeBase: Sthenoteuthis oualaniensis', url: 'https://sealifebase.ca/summary/57569' },
+  pearce2023: { title: 'Pearce et al. (2023), JMBA: tiburones y otras especies ante cámaras con cebo en el mar Rojo', url: 'https://www.cambridge.org/core/journals/journal-of-the-marine-biological-association-of-the-united-kingdom/article/depth-distribution-of-the-bigeye-hound-shark-iago-omanensis-and-other-deepsea-species-observed-by-baitedcamera-in-the-red-sea/3FAB8A1768036113B4305E75C6B11127' },
+  fbOmanensis: { title: 'FishBase: Iago omanensis', url: 'https://fishbase.se/summary/5929' },
+  golani2010: { title: 'Golani y Bogorodsky (2010), Zootaxa 2463: revisión de los peces del mar Rojo (Ariosoma)', url: 'https://publication.plazi.org/GgServer/html/5E7A87FB803BD609FF53F9CC9C0F876D' },
+  fbAcutirostris: { title: 'FishBase: Cynoglossus acutirostris', url: 'https://www.fishbase.de/summary/10204' },
+};

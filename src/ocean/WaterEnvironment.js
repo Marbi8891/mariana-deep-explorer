@@ -72,13 +72,14 @@ export class WaterEnvironment {
       this.ambient.intensity = light < 1 ? 0.12 : 0.75;
       this.scene.environmentIntensity = light < 1 ? 0.06 : 0.3;
     } else {
-      this.scene.fog.density = 0.0165 + 0.004 * Math.min(1, depth / 1500);
+      const { haze = 0.0165, sunlight = 1 } = place.water;
+      this.scene.fog.density = haze + 0.004 * Math.min(1, depth / 1500);
       // La luz visible decae más despacio que la física para representar la adaptación del ojo (docs/FISICA.md)
       const seen = light * Math.sqrt(lightFraction(depth));
       this.sun.color.setRGB(0.32 * Math.exp(-depth / 12) + 0.18, 0.82, 1);
       this.sun.position.set(SUN.x * 0.45, 0.8, SUN.z * 0.45); // refractada: casi vertical
-      this.sun.intensity = 1.9 * seen;
-      this.ambient.intensity = 1.1 * seen;
+      this.sun.intensity = 1.9 * seen * sunlight;
+      this.ambient.intensity = 1.1 * seen * sunlight;
       this.scene.environmentIntensity = 0.045 + 0.25 * seen;
     }
     this.daylight = light * (above ? 1 : Math.sqrt(lightFraction(depth)));

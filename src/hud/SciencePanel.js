@@ -61,6 +61,7 @@ export class SciencePanel {
       ['Presión absoluta', `${fmt(absoluteBar(depth), depth < 1000 ? 1 : 0)} bar`, 'estimated'], ['Regla de 1 atm cada 10 m', `${fmt(ruleOfThumbAtm(depth))} atm`, 'estimated'], ['Densidad', `${fmt(densityAt(depth), 1)} kg/m³`, 'estimated'],
       ['Velocidad del sonido', `${fmt(soundSpeed(depth))} m/s`, 'estimated'], ['Salinidad', `${fmt(salinityAt(depth), 2)} g/kg`, 'estimated'], ['Luz respecto a superficie', light(lightFraction(depth)), 'estimated'],
     ];
+    if (place.relief.lake?.(p.x, p.z) < Infinity) rows.push(['Salinidad de la salmuera', `${place.brine.salinity} g/kg`, 'measured'], ['Oxígeno en la salmuera', 'ninguno', 'measured']);
     this.root.querySelector('tbody').innerHTML = rows.map(([a, b, k]) => `<tr><th scope="row">${a} ${sym(k)}</th><td>${b}</td></tr>`).join('');
     const state = { ...p, altitude, floor: seafloorDepth(p.x, p.z) };
     this.root.querySelector('.geo').textContent = altitude > 400 ? `Columna de agua libre. El fondo simulado está a ${fmt(altitude)} m bajo el casco.` : place.science.geology.find(([test]) => test(state))[1];

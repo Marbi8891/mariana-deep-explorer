@@ -4,7 +4,8 @@
 
 | Carpeta | Responsabilidad | Depende de Three.js |
 |---|---|---|
-| `scientific-data/` | Zonas, especies, puntos de interés, fuentes, procedencia | No |
+| `expeditions/` | Una carpeta por lugar: zonas, relieve, agua, especies, documental, fuentes ([detalle](EXPEDICIONES.md)) | No |
+| `scientific-data/` | Etiquetas de procedencia | No |
 | `physics/` | Agua de mar, relieve, dinámica del sumergible, ruido | No |
 | `core/` | Renderizador, calidad, óptica del agua, coordinador `App` | Sí |
 | `scenes/` | `ExpeditionScene`: reúne todo lo que se ve | Sí |
@@ -17,7 +18,7 @@
 | `audio/` | Síntesis con Web Audio | No |
 | `assets/` | Generadores de geometría y texturas | Sí |
 
-`scientific-data/` y `physics/` se ejecutan en Node: por eso las pruebas no necesitan navegador.
+`expeditions/` y `physics/` se ejecutan en Node: por eso las pruebas no necesitan navegador.
 
 ## Un fotograma
 
@@ -52,6 +53,9 @@
 **ADR-13. Política de seguridad de contenido.** Aceptada. Se inyecta al compilar: solo código propio, y de fuera únicamente Wikipedia. Los estilos en línea se permiten porque GSAP y el HUD los usan para animar. GitHub Pages no admite cabeceras propias, así que va en una etiqueta `meta`, que no cubre `frame-ancestors`. El archivo autónomo no la lleva: su código está incrustado.
 
 **ADR-14. Sumergible propio y no copia de uno real.** Aceptada. Se modela la ingeniería común de los vehículos de máxima profundidad, con fuentes, sin reproducir el diseño de ningún fabricante. Los acabados (juntas, suciedad, vetas del titanio, reflejos de sol) se calculan por píxel, sin texturas. `Kit` funde cientos de piezas en una malla por acabado. Contrapartida: el modelo pasa de 50 000 a unos 170 000 triángulos.
+
+**ADR-15. Un motor y una carpeta de datos por expedición.** Aceptada, 27 de diciembre de 2026.
+Opciones: A) una copia del código por lugar; B) parámetros sueltos repartidos por el motor; C) un objeto `place` con todo lo del lugar. Se elige C. La expedición se fija una vez, antes de cargar el motor, y cambiar de lugar es abrir otra dirección: no hay que desmontar escenas ni vigilar fugas de memoria. Contrapartidas: el cambio recarga la página, y `place` es un estado global de solo lectura. El HTML único crece con cada expedición porque lleva dentro todas las voces (de 5,9 a 9,7 MB con dos); en la web cada una se descarga solo al elegirla.
 
 ## Rendimiento
 

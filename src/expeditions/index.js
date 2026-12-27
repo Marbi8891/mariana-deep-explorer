@@ -1,6 +1,7 @@
 /** Expediciones disponibles. Cada una se descarga solo al elegirla. La primera es la que se abre por defecto. */
 export const EXPEDITIONS = [
   { id: 'marianas', name: 'Fosa de las Marianas', detail: 'Pacífico, 10 935 m', load: () => import('./marianas/index.js') },
+  { id: 'mar-rojo', name: 'Mar Rojo', detail: 'Golfo de Áqaba, 1 770 m', load: () => import('./mar-rojo/index.js') },
 ];
 const PARAM = 'expedicion';
 

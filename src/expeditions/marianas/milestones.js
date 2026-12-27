@@ -1,8 +1,10 @@
+import { SCUBA, EMPEROR, BATHYSPHERE } from '../common/milestones.js';
+
 /** Referencias conocidas para dar escala al descenso. Se anuncian al cruzarlas y se listan en «Escala de profundidad». */
 export const MILESTONES = [
-  { depth: 332, name: 'Récord de buceo con botella', text: 'Ahmed Gabr bajó hasta aquí en el mar Rojo en 2014.', source: 'gwrScuba' },
-  { depth: 564, name: 'Récord de un ave', text: 'Un pingüino emperador llegó a esta profundidad en la Antártida en 2006.', source: 'gwrBird' },
-  { depth: 923, name: 'Batisfera de Beebe y Barton', text: 'En 1934, dos hombres dentro de una esfera de acero colgada de un cable.', source: 'conversation2020' },
+  SCUBA,
+  EMPEROR,
+  BATHYSPHERE,
   { depth: 2992, name: 'Récord de un mamífero', text: 'Un zifio de Cuvier llegó hasta aquí conteniendo la respiración.', source: 'gwrMammal' },
   { depth: 3150, name: 'Trieste, 1953', text: 'Auguste y Jacques Piccard batieron aquí el récord de su época.', source: 'conversation2020' },
   { depth: 3346, name: 'Última señal del Titan, 2023', text: 'Aquí se perdió el contacto con el sumergible Titan. Murieron sus cinco ocupantes.', source: 'titanAudiencia', quiz: false },

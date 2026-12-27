@@ -1,3 +1,5 @@
+import { TWILIGHT, BATHYAL } from '../common/wikipedia.js';
+
 /**
  * Artículos de Wikipedia de cada especie y zona. `facts` son datos resumidos con palabras propias a partir de la copia
  * consultada en `seen`; funcionan sin conexión. `differs` avisa cuando Wikipedia no coincide con las fuentes del catálogo.
@@ -16,8 +18,8 @@ export const WIKI = {
   elpidiidae: { lang: 'en', title: 'Elpidiidae', seen: '2026-11-23', facts: ['Las llaman «cerdos de mar».', 'La familia reúne 13 géneros.', 'Su cuerpo translúcido se deshace en agua templada.'] },
   surface: { lang: 'es', title: 'Océano Pacífico', seen: '2025-04-09', facts: ['Ocupa unos 155,6 millones de km².', 'Su profundidad media es de unos 4 270 m.', 'Magallanes lo llamó así por la calma que encontró.'] },
   epipelagic: { lang: 'es', title: 'Zona epipelágica', seen: '2025-04-08', facts: ['Va de la superficie a unos 200 m.', 'Es donde el sol permite la fotosíntesis.', 'Aquí viven arenques, sardinas y atunes.'] },
-  mesopelagic: { lang: 'es', title: 'Zona mesopelágica', seen: '2025-04-08', facts: ['Ocupa la franja de 200 a 1 000 m.', 'Entra algo de sol, pero no basta para la fotosíntesis.'] },
-  bathypelagic: { lang: 'es', title: 'Zona batial', seen: '2026-08-26', facts: ['Ocupa la franja de 1 000 a 4 000 m.', 'Muchos de sus animales son negros o rojos: sin sol, el rojo parece negro.', 'Escasea la comida y muchos animales gastan muy poca energía.'] },
+  mesopelagic: TWILIGHT,
+  bathypelagic: BATHYAL,
   abyssal: { lang: 'es', title: 'Zona abisal', seen: '2025-04-08', facts: ['Se extiende entre 4 000 y 6 000 m.', 'Cubre más del 70 % del fondo oceánico.', 'Hay arañas de mar de más de metro y medio.'] },
   hadal: { lang: 'es', title: 'Zona hadal', seen: '2025-04-08', facts: ['Empieza a unos 6 000 m, en las fosas.', 'Debe su nombre a Hades, dios griego del inframundo.', 'Sus vertebrados más comunes son los peces caracol.'] },
   challenger: { lang: 'es', title: 'Abismo Challenger', seen: '2025-04-09', facts: ['Se llama así por el HMS Challenger, que sondeó la fosa en 1875.', 'El robot Nereus bajó en 2009.', 'El sumergible chino Fendouzhe llegó en 2020.'], differs: 'Wikipedia da entre 10 902 y 10 929 m. El simulador usa la medida de 2021: 10 935 ± 6 m.' },

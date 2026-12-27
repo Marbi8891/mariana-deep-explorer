@@ -1,5 +1,8 @@
-/** Fuentes citadas en la aplicación. `id` se referencia desde especies, zonas y puntos de interés. */
+import { COMMON_SOURCES } from '../common/sources.js';
+
+/** Fuentes citadas en la expedición. `id` se referencia desde especies, zonas y puntos de interés. */
 export const SOURCES = {
+  ...COMMON_SOURCES,
   greenaway2021: { title: 'Greenaway et al. (2021), Deep Sea Research Part I 178:103644 (NOAA / UNH)', url: 'https://repository.library.noaa.gov/view/noaa/33477' },
   ctd2018: { title: 'Seasonal variability of water characteristics in the Challenger Deep (2018), Scientific Reports', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6081482/' },
   taira2005: { title: 'Taira, Yanagimoto y Kitagawa (2005), Journal of Oceanography', url: 'https://link.springer.com/doi/10.1007/s10872-005-0053-z' },
@@ -24,18 +27,11 @@ export const SOURCES = {
   adwFasciola: { title: 'Animal Diversity Web: Idiacanthus fasciola', url: 'https://animaldiversity.org/accounts/Idiacanthus_fasciola' },
   fbDecapterus: { title: 'FishBase: Decapterus macarellus', url: 'https://fishbase.se/summary/993' },
   li2018: { title: 'Li et al. (2018), Zootaxa 4462(3):443-450: Benthodytes marianensis', url: 'https://mapress.com/zt/article/view/zootaxa.4462.3.10' },
-  gwrScuba: { title: 'Guinness World Records: inmersión más profunda con botella en el mar', url: 'https://guinnessworldrecords.com/world-records/deepest-scuba-dive-in-sea-water' },
-  gwrBird: { title: 'Guinness World Records: inmersión más profunda de un ave', url: 'https://guinnessworldrecords.com/world-records/deepest-dive-by-a-bird' },
-  gwrMammal: { title: 'Guinness World Records: inmersión más profunda de un mamífero', url: 'https://www.guinnessworldrecords.com/world-records/70515-deepest-dive-by-a-mammal' },
   gwrDeep: { title: 'Guinness World Records: inmersión tripulada más profunda', url: 'https://guinnessworldrecords.com/world-records/deepest-descent-in-the-sea-by-a-manned-vessel' },
   gwrFirst: { title: 'Guinness World Records: primera inmersión tripulada al Abismo Challenger', url: 'https://www.guinnessworldrecords.com/world-records/600623-first-dive-to-the-challenger-deep-by-a-crewed-vessel' },
-  conversation2020: { title: 'The Conversation: la carrera hacia el fondo del mar en el siglo XX', url: 'https://theconversation.com/race-to-the-bottom-of-the-sea-the-little-known-heroes-of-the-20th-centurys-inner-space-race-130251' },
   titanAudiencia: { title: 'ABC News, Good Morning America (2024): audiencia de la Guardia Costera sobre el Titan', url: 'https://goodmorningamerica.com/news/story/titan-implosion-coast-guard-hearing-highlights-114296878' },
-  caladan: { title: 'Caladan Oceanic: Limiting Factor, casco de titanio de 90 mm', url: 'https://caladanoceanic.com/?p=425' },
   uscg2025: { title: 'Guardia Costera de EE. UU. (2025): informe sobre el sumergible Titan', url: 'https://www.news.uscg.mil/Press-Releases/Article/4265651/coast-guard-marine-board-of-investigation-releases-report-on-titan-submersible/' },
   ntsb2025: { title: 'CBS News (2025): conclusiones de la NTSB sobre el casco del Titan', url: 'https://www.cbsnews.com/news/titan-submersible-damaged-previous-dives-fatal-implosion-ntsb-report' },
-  tritonSheet: { title: 'Triton 36000/2: ficha técnica de un sumergible de máxima profundidad', url: 'https://tritonsubs.com/wp-content/uploads/Datasheet-Triton-36000-2-Latest.pdf' },
-  alvinTour: { title: 'WHOI: recorrido por el sumergible Alvin', url: 'https://www.whoi.edu/home/interactive/alvin60th/alvin60th-tour.html' },
   noaaMean: { title: 'NOAA: How deep is the ocean?', url: 'https://oceanservice.noaa.gov/facts/oceandepth.html' },
   noaaTitanic: { title: 'NOAA Ocean Exploration: Titanic', url: 'https://oceanexplorer.noaa.gov/?p=13754' },
   everest2020: { title: 'VOA (2020): nueva altura oficial del Everest', url: 'https://learningenglish.voanews.com/a/new-measurement-shows-mount-everest-a-bit-higher/5691803.html' },

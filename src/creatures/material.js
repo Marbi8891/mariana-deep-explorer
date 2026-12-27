@@ -42,6 +42,8 @@ const GAITS = {
           transformed.xy *= 1.0 - uSwim.x * beat * min(aFlex, 1.0); transformed.z += 0.06 * beat * min(aFlex, 1.0);
           if (aFlex > 1.0) { float k = aFlex - 1.0; transformed.z += sin(k * 4.0 - t * uSwim.y) * 0.09 * k; transformed.x += sin(t * 0.7 + position.y * 5.0) * 0.05 * k; }`,
   crawl: 'transformed.y += sin(position.z * uSwim.z - t * uSwim.y) * uSwim.x * step(0.001, aFlex);',
+  still: '',
+  ripple: 'transformed.y += sin(position.z * uSwim.z + t * uSwim.y) * uSwim.x * aFlex;',
   legs: 'transformed.z += sin(position.z * uSwim.z + t * uSwim.y) * uSwim.x * aFlex;',
 };
 

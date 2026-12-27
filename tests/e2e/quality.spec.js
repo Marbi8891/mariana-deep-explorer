@@ -38,8 +38,8 @@ test('la web abre el simulador y el simulador vuelve a la web', async ({ page })
   await expect(page.locator('h1')).toHaveText('Baja al punto más profundo del océano');
 });
 
-test('simulador: portada, instrumentos y ventanas accesibles', async ({ page }) => {
-  await page.goto('/?debug');
+for (const place of ['marianas', 'mar-rojo']) test(`simulador (${place}): portada, instrumentos y ventanas accesibles`, async ({ page }) => {
+  await page.goto(`/?debug&expedicion=${place}`);
   await page.waitForFunction(() => window.__app?.state === 'title');
   await page.waitForTimeout(900); // la pantalla de carga se desvanece
   await audit(page, '#title');
