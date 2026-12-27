@@ -6,6 +6,7 @@ import { absoluteAtm, temperatureAt } from '../physics/seawater.js';
 import { samplesToCsv } from '../interactions/csv.js';
 import { SpeciesViewer } from '../creatures/SpeciesViewer.js';
 import { ChartMap } from './ChartMap.js';
+import { Museum } from './Museum.js';
 import { Extras, diveProfile } from './Extras.js';
 
 /** Dentro de un iframe aislado el navegador bloquea las descargas: ahí solo se ofrece copiar. */
@@ -20,8 +21,9 @@ export class Dialogs {
     this.viewer = new SpeciesViewer();
     this.map = new ChartMap(app);
     this.extras = new Extras(app);
+    this.museum = new Museum(this.viewer);
     for (const d of $$('dialog')) {
-      d.addEventListener('close', () => { if (d.id === 'catalog') this.viewer.hide(); if (!this.open) app.resume(); });
+      d.addEventListener('close', () => { if (d.id === 'catalog' || d.id === 'museum') this.viewer.hide(); if (!this.open) app.resume(); });
       d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     }
     $('#pause').addEventListener('input', (e) => this.#setting(e.target));
@@ -35,6 +37,7 @@ export class Dialogs {
     if (id === 'pause') this.#pause();
     if (id === 'catalog') this.#catalog();
     if (id === 'map') this.map.render();
+    if (id === 'museum') this.museum.render();
     if (id === 'finish') this.#finish();
     const d = $(`#${id}`);
     if (!d.open) d.showModal();
@@ -50,6 +53,7 @@ export class Dialogs {
     if (open) this.show(open);
     else if (species) this.#species(species);
     else if (back) this.#catalog();
+    else if (b.dataset.craft) this.museum.select(b.dataset.craft);
     else if (b.dataset.csv) this.#csv(b);
     else if (course) { app.setCourse(course); $$('[data-course]').forEach((x) => x.setAttribute('aria-pressed', String(app.course?.poi.id === x.dataset.course))); } else if (jump) { this.closeAll(); app.jumpTo(jump); } else if (b.dataset.card === 'close') this.hideCard();
   }
@@ -82,7 +86,7 @@ export class Dialogs {
     const { app } = this;
     const { engine, input, audio } = app;
     $('#pause').innerHTML = `${CLOSE}<div class="in"><h2 id="pause-h">Pausa</h2><p>${fmt(app.sub.depth)} m, ${clock(app.sub.dynamics.expeditionTime)} de expedición.</p>
-      <div class="menu"><button type="button" data-open="missions"><b>Misiones</b><span>${app.missions.done} de ${place.missions.length} cumplidas</span></button><button type="button" data-open="scale"><b>Escala de profundidad</b><span>${place.scale.hint}</span></button><button type="button" data-open="quiz"><b>Cuestionario</b><span>10 preguntas</span></button>${app.tour.active ? '' : '<button type="button" data-then="bait"><b>Soltar cebo</b><span>Tecla V</span></button><button type="button" data-then="ascend"><b>Volver a la superficie</b><span>Tecla U</span></button>'}<button type="button" data-then="photo"><b>Hacer una foto</b><span>Tecla K</span></button></div>
+      <div class="menu"><button type="button" data-open="missions"><b>Misiones</b><span>${app.missions.done} de ${place.missions.length} cumplidas</span></button><button type="button" data-open="scale"><b>Escala de profundidad</b><span>${place.scale.hint}</span></button><button type="button" data-open="museum"><b>Museo de sumergibles</b><span>Maquetas a escala, de 1775 a hoy</span></button><button type="button" data-open="quiz"><b>Cuestionario</b><span>10 preguntas</span></button>${app.tour.active ? '' : '<button type="button" data-then="bait"><b>Soltar cebo</b><span>Tecla V</span></button><button type="button" data-then="ascend"><b>Volver a la superficie</b><span>Tecla U</span></button>'}<button type="button" data-then="photo"><b>Hacer una foto</b><span>Tecla K</span></button></div>
       <h3>Ajustes</h3>
       <label class="field">Calidad gráfica<select name="quality">${[['auto', 'Automática'], ['high', 'Alta'], ['medium', 'Media'], ['low', 'Reducida']].map(([v, l]) => `<option value="${v}" ${engine.setting === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="field">Volumen<input type="range" name="volume" min="0" max="1" step="0.05" value="${audio.volume}"></label>

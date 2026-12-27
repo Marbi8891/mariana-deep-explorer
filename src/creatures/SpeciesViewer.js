@@ -2,7 +2,7 @@ import { WebGLRenderer, Scene, PerspectiveCamera, Mesh, DirectionalLight, Hemisp
 import { MODELS } from './models.js';
 import { creatureMaterial } from './material.js';
 
-/** Visor 3D de la ficha. Un único contexto WebGL adicional, que solo dibuja con la ficha abierta. */
+/** Visor 3D de las fichas y del museo. Un único contexto WebGL adicional, que solo dibuja con la ficha abierta. */
 export class SpeciesViewer {
   constructor() {
     this.canvas = document.createElement('canvas');
@@ -19,10 +19,10 @@ export class SpeciesViewer {
     this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.scene = new Scene();
-    this.camera = new PerspectiveCamera(30, 1.7, 0.01, 20);
+    this.camera = new PerspectiveCamera(30, 1.7, 0.01, 120);
     const key = new DirectionalLight(0xffffff, 2.3);
     key.position.set(1.5, 2, 2);
-    const rim = new DirectionalLight(0x4fc8ff, 2.6);
+    const rim = this.rim = new DirectionalLight(0x4fc8ff, 2.6);
     rim.position.set(-2, 0.6, -1.5);
     this.scene.add(key, rim, new HemisphereLight(0xb4e4ff, 0x10202a, 1.0));
   }
@@ -34,19 +34,30 @@ export class SpeciesViewer {
     this.mesh.frustumCulled = false;
     const { tilt = 0, distance = 1.28, yaw = 0.95 } = model.view ?? {};
     this.mesh.rotation.x = tilt;
-    const size = new Box3().setFromObject(this.mesh);
-    size.getCenter(this.mesh.position).negate();
+    this.rim.color.set(0x4fc8ff);
+    this.#present(this.mesh, `Modelo 3D de ${label}. Arrastra para girarlo.`, distance, yaw);
+  }
+  /** Maqueta con sus propios materiales (museo). */
+  showObject(object, label, yaw = 0.95) {
+    if (!this.renderer) this.#init();
+    this.hide();
+    this.mesh = object;
+    this.rim.color.set(0xe4eef2); // luz neutra: el color de la nave se ve igual por todos lados
+    this.#present(object, label, 1.3, yaw);
+  }
+  #present(object, label, distance, yaw) {
+    const size = new Box3().setFromObject(object);
+    size.getCenter(object.position).negate();
     this.distance = size.getSize(new Vector3()).length() * distance;
-    this.scene.add(this.mesh);
-    this.canvas.setAttribute('aria-label', `Modelo 3D de ${label}. Arrastra para girarlo.`);
+    this.scene.add(object);
+    this.canvas.setAttribute('aria-label', label);
     this.yaw = yaw;
     this.active = true;
   }
   hide() {
     this.active = false;
     if (!this.mesh) return;
-    this.mesh.geometry.dispose();
-    this.mesh.material.dispose();
+    this.mesh.traverse((o) => { o.geometry?.dispose(); [o.material].flat().forEach((m) => m?.dispose()); });
     this.mesh.removeFromParent();
     this.mesh = null;
   }

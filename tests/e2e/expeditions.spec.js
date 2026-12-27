@@ -99,3 +99,15 @@ test('mar Rojo: el documental arranca narrado y presenta a cada animal', async (
   await page.click('[data-action=tour-next]');
   await expect(page.locator('#intro h3')).toHaveText('Antias naranja', { timeout: 60_000 });
 });
+
+test('museo: se abre desde la portada, cambia de maqueta y suelta el visor al cerrar', async ({ page }) => {
+  await page.goto('/?debug');
+  await page.waitForFunction(() => window.__app?.state === 'title');
+  await page.click('#title [data-open=museum]');
+  await expect(page.locator('#museum [data-craft]')).toHaveCount(5);
+  await page.click('[data-craft=peral]');
+  await expect(page.locator('#museum .craft')).toContainText('22,00 × 2,87');
+  await expect(page.locator('#museum canvas')).toHaveAttribute('aria-label', /Submarino Peral/);
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(() => [window.__app.dialogs.viewer.active, window.__app.state])).toEqual([false, 'title']);
+});

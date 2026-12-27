@@ -47,7 +47,7 @@ for (const place of ['marianas', 'mar-rojo']) test(`simulador (${place}): portad
   await page.click('[data-mode=science]');
   await page.click('#skip');
   await page.waitForFunction(() => window.__app.state === 'playing');
-  for (const id of ['pause', 'missions', 'scale', 'quiz', 'catalog', 'map', 'help', 'method', 'finish']) {
+  for (const id of ['pause', 'missions', 'scale', 'museum', 'quiz', 'catalog', 'map', 'help', 'method', 'finish']) {
     await page.evaluate((d) => { window.__app.dialogs.closeAll(); window.__app.pause(d); }, id);
     await expect(page.locator(`#${id}`)).toBeVisible();
     await audit(page, `#${id}`);
