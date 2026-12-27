@@ -68,7 +68,7 @@ test('cada especie y cada zona tiene su artículo de Wikipedia, con fecha y dato
   assert.deepEqual(Object.keys(WIKI).sort(), [...SPECIES, ...ZONES].map((x) => x.id).sort());
   for (const [id, w] of Object.entries(WIKI)) {
     assert.match(wikiUrl(w), /^https:\/\/(es|en)\.wikipedia\.org\/wiki\/\S+$/);
-    assert.equal(Boolean(w.seen), w.facts.length > 0, id);
+    assert.ok(w.seen && w.facts.length >= 2, id);
     w.facts.forEach((f) => assert.ok(f.split(' ').length <= 16, f));
   }
 });

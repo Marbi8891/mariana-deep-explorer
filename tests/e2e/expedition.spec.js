@@ -22,7 +22,13 @@ const board = async (page, mode = 'explore', { coach = false } = {}) => {
   await page.waitForFunction(() => window.__app.state === 'playing');
   await page.waitForFunction(() => getComputedStyle(document.querySelector('#fade')).opacity === '0');
 };
-const hold = async (page, key, ms) => { await page.keyboard.down(key); await page.waitForTimeout(ms); await page.keyboard.up(key); };
+/** Mantiene una tecla hasta que se cumple la condición: no depende de lo rápido que dibuje el equipo. */
+const holdUntil = async (page, key, source, arg) => {
+  await page.keyboard.down(key);
+  // evaluate, y no waitForFunction: la CSP de la página impide compilar texto durante la espera
+  await expect.poll(() => page.evaluate(([body, from]) => new Function('a', 'from', `return ${body}`)(window.__app, from), [source, arg]), { timeout: 30_000, intervals: [60] }).toBe(true);
+  await page.keyboard.up(key);
+};
 /** Avanza la simulación sin dibujar: recorre horas de expedición en segundos. */
 const simulate = (page, keys, until) => page.evaluate(([list, source]) => {
   const a = window.__app;
@@ -49,25 +55,20 @@ test('controles: W, giro con A y D, flechas, Mayús y cámara', async ({ page })
   await board(page);
   await page.evaluate(() => { window.__app.assist = false; });
   await page.keyboard.press('Digit3');
-  let a = await state(page);
-  await hold(page, 'Shift', 2500);
-  let b = await state(page);
-  expect(b.depth).toBeGreaterThan(a.depth + 5);
-  await hold(page, 'w', 1500);
-  a = await state(page);
-  expect(a.z).toBeLessThan(b.z);
-  await hold(page, 'd', 700);
-  b = await state(page);
-  expect(b.yaw).toBeLessThan(a.yaw - 0.3); // a estribor
-  await hold(page, 'ArrowLeft', 700);
-  a = await state(page);
-  expect(a.yaw).toBeGreaterThan(b.yaw + 0.3);
-  await hold(page, 'ArrowDown', 1500);
-  b = await state(page);
-  expect(b.depth).toBeGreaterThan(a.depth + 3);
-  await hold(page, 'ArrowUp', 2500);
-  a = await state(page);
-  expect(a.depth).toBeLessThan(b.depth);
+  const turned = 'a.cameraRig.yaw';
+  let from = await state(page);
+  await holdUntil(page, 'Shift', 'a.sub.depth > from.depth + 5', from);
+  from = await state(page);
+  await holdUntil(page, 'w', 'a.sub.dynamics.position.z < from.z - 2', from);
+  from = await state(page);
+  await holdUntil(page, 'd', `${turned} < from.yaw - 0.3`, from); // a estribor
+  from = await state(page);
+  await holdUntil(page, 'ArrowLeft', `${turned} > from.yaw + 0.3`, from);
+  from = await state(page);
+  await holdUntil(page, 'ArrowDown', 'a.sub.depth > from.depth + 3', from);
+  from = await state(page);
+  await holdUntil(page, 'ArrowUp', 'a.sub.depth < from.depth - 3', from);
+  const a = await state(page);
   await page.keyboard.press('c');
   expect((await state(page)).camera).not.toBe(a.camera);
 });
@@ -249,7 +250,7 @@ test('tocar un mando desconecta el piloto automático', async ({ page }) => {
   await board(page);
   await page.click('#pilot');
   await page.waitForFunction(() => window.__app.sub.depth > 8);
-  await hold(page, 'w', 400);
+  await holdUntil(page, 'w', '!a.autopilot.active');
   expect(await page.evaluate(() => [window.__app.autopilot.active, window.__app.time.index])).toEqual([false, 1]);
 });
 
@@ -257,12 +258,12 @@ test('la guía inicial avanza al hacer cada gesto y no vuelve a salir', async ({
   await board(page, 'explore', { coach: true });
   const step = page.locator('#coach .n');
   await expect(step).toHaveText('Paso 1 de 4');
-  await hold(page, 'd', 900);
+  await holdUntil(page, 'd', 'a.coach.index === 1');
   await expect(step).toHaveText('Paso 2 de 4');
   await page.keyboard.down('ArrowDown');
   await expect(step).toHaveText('Paso 3 de 4', { timeout: 20_000 });
   await page.keyboard.up('ArrowDown');
-  await hold(page, 'w', 1600);
+  await holdUntil(page, 'w', 'a.coach.index === 3');
   await expect(step).toHaveText('Paso 4 de 4');
   await page.keyboard.press('g');
   await expect(page.locator('#coach')).toBeHidden();
@@ -379,10 +380,19 @@ test('Wikipedia: datos de la zona y, al aparecer, de la especie, también sin co
 
 test('Wikipedia en directo: usa la respuesta de la API sin interpretar HTML', async ({ page }) => {
   let asked = 0;
-  await page.route('**/es.wikipedia.org/w/api.php**', (r) => { asked++; r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { query: { pages: [{ title: 'Océano Pacífico', extract: 'Texto en directo <img src=x onerror=alert(1)> de prueba.', pageimage: 'Mapa.png', revisions: [{ timestamp: '2026-12-01T10:00:00Z' }] }] } } }); });
+  await page.route('**/es.wikipedia.org/w/api.php**', (r) => { asked++; r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { query: { pages: [{ title: 'Océano Pacífico', extract: 'Texto en directo <img src=x onerror=alert(1)> de prueba.', pageimage: 'Mapa.png', thumbnail: { source: 'https://thumb.wikimedia.org/mapa.png' }, revisions: [{ timestamp: '2026-12-01T10:00:00Z' }] }] } } }); });
+  await page.route('https://thumb.wikimedia.org/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="6"/>' }));
   await board(page);
   await expect(page.locator('#wiki .body')).toContainText('Texto en directo <img');
   await expect(page.locator('#wiki .credit')).toContainText('diciembre de 2026');
-  expect(await page.locator('#wiki .body img').count()).toBe(0);
+  await expect.poll(() => page.locator('#wiki .body img').evaluateAll((l) => l.map((i) => i.naturalWidth))).toEqual([8]); // solo la miniatura: el <img> del texto no se interpreta
   expect(asked).toBe(1);
+});
+
+test('la medición de rendimiento recorre las cuatro escenas, también el fondo', async ({ page }) => {
+  await board(page);
+  await page.evaluate(() => { window.__app.perf.setVisible(true); });
+  await page.click('[data-perf=run]');
+  await expect(page.locator('.perf-out tbody tr')).toHaveCount(4, { timeout: 90_000 });
+  expect(await page.evaluate(() => window.__app.finished)).toBe(false);
 });

@@ -34,7 +34,7 @@ El razonamiento completo, con alternativas y contrapartidas, está en [docs/ARQU
 
 ## Calidad
 
-- **30 pruebas** de física, relieve, datos y lógica, y **31 en navegador**, que recorren la expedición completa.
+- **30 pruebas** de física, relieve, datos y lógica, y **32 en navegador**, que recorren la expedición completa.
 - **Accesibilidad**: auditoría automática WCAG 2.2 AA con axe en la web y en las ventanas del simulador.
 - **Seguridad**: política de seguridad de contenido (CSP) sin código en línea, `npm audit` en cada cambio y Dependabot.
 - **Privacidad**: sin cookies ni analítica. El progreso se guarda solo en el navegador.
@@ -93,7 +93,7 @@ tests/               lógica (*.test.js) y navegador (e2e/)
 
 - El relieve imita la forma de la fosa, pero no es su batimetría real. La distancia horizontal está comprimida 15 veces.
 - Los animales son modelos aproximados y mucho más abundantes que en la realidad.
-- El rendimiento se ha medido sin tarjeta gráfica; falta contrastarlo en equipos reales.
+- Con una gráfica integrada (Intel UHD 620) va a 60 fps en ventana pequeña. A tamaño Full HD baja a entre 27 y 46, y el simulador reduce la resolución para compensar.
 
 Más detalle en [docs/FISICA.md](docs/FISICA.md) y [docs/DATOS.md](docs/DATOS.md).
 

@@ -47,6 +47,7 @@ export class PerfPanel {
     const button = this.root.querySelector('[data-perf=run]');
     button.disabled = true;
     engine.lockResolution(true);
+    const { x, y, z } = app.sub.dynamics.position;
     const rows = [];
     let complete = true;
     for (const [id, name] of ROUTE) {
@@ -59,6 +60,7 @@ export class PerfPanel {
       rows.push({ name, ...engine.stats.summary() });
     }
     engine.lockResolution(false);
+    app.placeAt(x, y, z); // devuelve el sumergible a donde estaba
     button.disabled = false;
     this.running = false;
     if (!complete) { out.textContent = 'Medición interrumpida: no pauses ni cambies de pestaña mientras mide.'; return; }

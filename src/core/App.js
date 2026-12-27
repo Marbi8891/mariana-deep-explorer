@@ -129,7 +129,7 @@ export class App {
     this.wiki.reset();
     this.narrator.stop();
     this.input.setEnabled(false);
-    this.#placeAt(START.x, -FLOAT_DEPTH, START.z);
+    this.placeAt(START.x, -FLOAT_DEPTH, START.z);
     const rig = this.cameraRig;
     this.#offerResume();
     rig.setMode('orbit');
@@ -200,7 +200,7 @@ export class App {
     this.intro.reset();
     this.sub.dynamics.expeditionTime = dive?.time ?? 0;
     this.recorder.begin(dive);
-    if (dive) { this.#placeAt(dive.x, dive.y, dive.z); this.cameraRig.yaw = this.sub.yaw = dive.yaw; this.zone = zoneAt(dive.depth); this.hud.setZone(this.zone, false); this.hud.maxDepth = dive.depth; }
+    if (dive) { this.placeAt(dive.x, dive.y, dive.z); this.cameraRig.yaw = this.sub.yaw = dive.yaw; this.zone = zoneAt(dive.depth); this.hud.setZone(this.zone, false); this.hud.maxDepth = dive.depth; }
     document.documentElement.dataset.state = 'playing';
     $('#hud').hidden = false;
     this.input.setEnabled(true);
@@ -412,7 +412,7 @@ export class App {
         const lift = Math.max(0, 4 - seafloorDepth(x, z) - (b.position.y + 1.5));
         if (!spot || lift < spot.lift - 0.5) spot = { yaw, x, z, lift };
       }
-      this.#placeAt(spot.x, b.position.y + 1.5 + spot.lift, spot.z);
+      this.placeAt(spot.x, b.position.y + 1.5 + spot.lift, spot.z);
       this.cameraRig.yaw = this.sub.yaw = spot.yaw;
       this.cameraRig.pitch = -0.12;
       this.cameraRig.setMode('chase');
@@ -420,7 +420,7 @@ export class App {
     });
   }
 
-  #placeAt(x, y, z) {
+  placeAt(x, y, z) {
     this.stopAutopilot();
     const d = this.sub.dynamics;
     Object.assign(d.position, { x, y, z });
@@ -436,7 +436,7 @@ export class App {
   #fade(fn) { gsap.timeline().to('#fade', { opacity: 1, duration: 0.45 }).add(fn).to('#fade', { opacity: 0, duration: 0.9 }, '+=0.15'); }
 
   complete() {
-    if (this.finished) return;
+    if (this.finished || this.perf.running) return; // la medición de rendimiento también pasa por el fondo
     this.finished = true;
     this.stopAutopilot();
     if (this.course?.poi.id === 'challenger') this.course = null;

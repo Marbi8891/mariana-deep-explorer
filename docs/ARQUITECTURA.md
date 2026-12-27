@@ -53,6 +53,18 @@
 
 ## Rendimiento
 
+Medido el 27 de diciembre de 2026 en un portátil con gráfica integrada (Intel UHD 620, 8 hilos), calidad Media, con la herramienta incluida (Pausa → Mostrar rendimiento):
+
+| Escena | 598 × 682 | 1 348 × 1 537 (2,1 Mpx, como Full HD), resolución fija |
+|---|---|---|
+| Columna de agua, 520 m | 60 fps | 46 fps |
+| Monte submarino, 3 820 m | 60 fps | sin medir |
+| Ladera, 8 380 m | 60 fps | sin medir |
+| Abismo Challenger | 60 fps | 27 fps |
+
+El trabajo en CPU se queda entre 2 y 7 ms: el límite es la gráfica. En uso normal la resolución no es fija: `Engine` la reduce sola cuando un fotograma supera los 25 ms.
+
+
 - **Web Worker**: los bloques se calculan fuera del hilo principal (`ocean/terrain.worker.js`), hasta tres a la vez. Medido: unos 21 ms por bloque denso en la primera ejecución y 0,95 ms en caliente. Lo que evita es sobre todo el tirón inicial. Si el navegador no permite workers, se calcula uno por fotograma.
 - **Shader del relieve**: era cerca del 80 % del fotograma. Reutilizar lecturas las baja de 15 a 9 por píxel, y en calidad reducida a 2. Medido por software en el Abismo Challenger, calidad reducida, 1088×612: de 320 a 167 ms por fotograma.
 - **LOD**: relieve en bloques de 40 m con tres densidades; cada especie, con dos geometrías que se reparten por distancia.

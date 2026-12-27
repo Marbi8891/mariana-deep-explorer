@@ -128,7 +128,7 @@ export class Dialogs {
     const { sub, log } = app;
     $('#finish').innerHTML = `${CLOSE}<div class="in"><h2 id="finish-h">Has llegado al Abismo Challenger</h2><p>El punto más profundo conocido del océano. La medida publicada es de ${fmt(MAX_DEPTH)} ± ${MAX_DEPTH_UNCERTAINTY} m ${badge('measured')}.</p>
       <dl class="stats"><div><dt>Profundidad del casco</dt><dd>${fmt(sub.depth)} m</dd></div><div><dt>Presión estimada</dt><dd>${fmt(absoluteAtm(sub.depth))} atm</dd></div><div><dt>Temperatura estimada</dt><dd>${fmt(temperatureAt(sub.depth), 1)} °C</dd></div><div><dt>Tiempo de expedición</dt><dd>${clock(sub.dynamics.expeditionTime)}</dd></div><div><dt>Especies identificadas</dt><dd>${Object.keys(log.discoveries).length} de ${SPECIES.length}</dd></div><div><dt>Muestras</dt><dd>${log.samples.length}</dd></div></dl>
-      <p>James Cameron tardó 2 h 36 min en bajar en 2012. Tu descenso también es verosímil: el sumergible no supera los 2,5 m/s y lo que se acelera es el reloj.</p>${sourceList(['greenaway2021', 'cameron2012'])}${diveProfile(app.track)}
+      <p>James Cameron tardó 2 h 36 min en bajar en 2012. El sumergible del simulador no supera los 2,5 m/s: lo que se acelera es el reloj.</p>${sourceList(['greenaway2021', 'cameron2012'])}${diveProfile(app.track)}
       <div class="row"><form method="dialog"><button class="btn" autofocus>Seguir explorando</button></form><button type="button" class="btn quiet" data-then="ascend">Volver a la superficie</button><button type="button" class="btn quiet" data-open="catalog">Ver el catálogo</button><button type="button" class="btn quiet" data-action="title">Volver al inicio</button></div></div>`;
   }
 

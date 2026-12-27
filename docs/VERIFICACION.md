@@ -45,7 +45,8 @@ Comprobación: **P** prueba automática (`npm test`), **N** prueba en navegador 
 | 10 | Documental (13 paradas), exploración y científico | `navigation/`, `hud/SciencePanel.js` | N, V |
 | 11 | Cuatro etiquetas de procedencia y fuentes enlazadas | `scientific-data/provenance.js`, `sources.js` | P, V |
 | 12 | LOD, Web Worker, carga progresiva, reciclado de memoria, calidad reducida | `ocean/Seafloor.js`, `core/quality.js`, `core/Engine.js` | N |
-| 12 | Fluidez en un ordenador convencional | `core/Engine.js` | — (sin GPU en el entorno de pruebas; medible desde Pausa → Mostrar rendimiento) |
+| 12 | Fluidez en un ordenador convencional | `core/Engine.js` | Medido en una Intel UHD 620: véase `ARQUITECTURA.md` |
+| 12 | Wikipedia en directo | `hud/wikiLive.js` | Los 18 artículos, contra la API real |
 | 13 | Separación en módulos | `src/` | V |
 | 14 | WCAG 2.2 AA en la web y en nueve ventanas (axe) | `tests/e2e/quality.spec.js` | N |
 | 14 | Lector de pantalla y mando físico | `hud/`, `navigation/gamepad.js` | — |
