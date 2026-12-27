@@ -30,6 +30,8 @@ export const SOURCES = {
   gwrDeep: { title: 'Guinness World Records: inmersión tripulada más profunda', url: 'https://guinnessworldrecords.com/world-records/deepest-descent-in-the-sea-by-a-manned-vessel' },
   gwrFirst: { title: 'Guinness World Records: primera inmersión tripulada al Abismo Challenger', url: 'https://www.guinnessworldrecords.com/world-records/600623-first-dive-to-the-challenger-deep-by-a-crewed-vessel' },
   conversation2020: { title: 'The Conversation: la carrera hacia el fondo del mar en el siglo XX', url: 'https://theconversation.com/race-to-the-bottom-of-the-sea-the-little-known-heroes-of-the-20th-centurys-inner-space-race-130251' },
+  titanAudiencia: { title: 'ABC News, Good Morning America (2024): audiencia de la Guardia Costera sobre el Titan', url: 'https://goodmorningamerica.com/news/story/titan-implosion-coast-guard-hearing-highlights-114296878' },
+  caladan: { title: 'Caladan Oceanic: Limiting Factor, casco de titanio de 90 mm', url: 'https://caladanoceanic.com/?p=425' },
   uscg2025: { title: 'Guardia Costera de EE. UU. (2025): informe sobre el sumergible Titan', url: 'https://www.news.uscg.mil/Press-Releases/Article/4265651/coast-guard-marine-board-of-investigation-releases-report-on-titan-submersible/' },
   ntsb2025: { title: 'CBS News (2025): conclusiones de la NTSB sobre el casco del Titan', url: 'https://www.cbsnews.com/news/titan-submersible-damaged-previous-dives-fatal-implosion-ntsb-report' },
   tritonSheet: { title: 'Triton 36000/2: ficha técnica de un sumergible de máxima profundidad', url: 'https://tritonsubs.com/wp-content/uploads/Datasheet-Triton-36000-2-Latest.pdf' },

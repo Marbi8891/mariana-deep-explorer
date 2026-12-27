@@ -31,7 +31,7 @@ export class Extras {
       <label class="field">Profundidad<input type="range" name="hull" min="0" max="${MAX_DEPTH}" step="5" value="${MAX_DEPTH}"></label><div class="hull" role="status"></div>
       <p class="note">Tensión media en una pared de titanio de 90 mm, con fórmulas simplificadas. Un casco real se calcula además a pandeo, fatiga y defectos.</p>
       <h3>El caso del Titan</h3><p>Su casco era un cilindro de fibra de carbono entre dos casquetes de titanio. El 18 de junio de 2023 implosionó camino del Titanic y murieron sus cinco ocupantes. La investigación concluyó que no cumplía la resistencia necesaria y que arrastraba daños de inmersiones anteriores. Un vehículo certificado se ensaya antes a una presión mayor que la de trabajo.</p>
-      <h3>Fuentes</h3>${sourceList([...new Set(MILESTONES.map((m) => m.source)), 'ntsb2025', 'tritonSheet', 'alvinTour'])}</div>`;
+      <h3>Fuentes</h3>${sourceList([...new Set(MILESTONES.map((m) => m.source)), 'uscg2025', 'ntsb2025', 'caladan', 'tritonSheet', 'alvinTour'])}</div>`;
     this.#hull(MAX_DEPTH);
   }
   #hull(depth) {

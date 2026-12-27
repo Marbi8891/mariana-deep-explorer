@@ -5,7 +5,7 @@ export const MILESTONES = [
   { depth: 923, name: 'Batisfera de Beebe y Barton', text: 'En 1934, dos hombres dentro de una esfera de acero colgada de un cable.', source: 'conversation2020' },
   { depth: 2992, name: 'Récord de un mamífero', text: 'Un zifio de Cuvier llegó hasta aquí conteniendo la respiración.', source: 'gwrMammal' },
   { depth: 3150, name: 'Trieste, 1953', text: 'Auguste y Jacques Piccard batieron aquí el récord de su época.', source: 'conversation2020' },
-  { depth: 3346, name: 'Última señal del Titan, 2023', text: 'Aquí se perdió el contacto con el sumergible Titan. Murieron sus cinco ocupantes.', source: 'uscg2025', quiz: false },
+  { depth: 3346, name: 'Última señal del Titan, 2023', text: 'Aquí se perdió el contacto con el sumergible Titan. Murieron sus cinco ocupantes.', source: 'titanAudiencia', quiz: false },
   { depth: 3682, name: 'Profundidad media del océano', text: 'Estás tan hondo como el fondo medio del planeta.', source: 'noaaMean' },
   { depth: 3800, name: 'Restos del Titanic', text: 'El pecio está en el Atlántico Norte, a esta misma profundidad.', source: 'noaaTitanic' },
   { depth: 8849, name: 'Altura del Everest', text: 'Si se apoyara en el fondo de la fosa, la cima quedaría unos dos kilómetros bajo el agua.', source: 'everest2020' },
