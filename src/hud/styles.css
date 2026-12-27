@@ -219,6 +219,9 @@ select { font: inherit; font-size: 16px; color: inherit; background: #0b2534; bo
   .maps, .split { grid-template-columns: minmax(0, 1fr); } .split .viewer { min-height: 210px; } .pois { grid-template-columns: minmax(0, 1fr); } .prov div { grid-template-columns: 1fr; }
   #toast { top: 43%; } #intro.waiting { visibility: hidden; } body:has(#intro:not([hidden]), #wiki .body:not([hidden])) #toast { left: 50%; max-width: 86vw; }
 }
+/* Ventana pequeña de ordenador: no caben a la vez las fichas y las teclas en pantalla */
+@media (max-width: 760px) { #intro { background: var(--solid); } }
+@media (max-width: 760px) and (max-height: 760px) { #pad { display: none; } }
 @media (max-height: 800px) and (min-width: 761px) { h1 { font-size: clamp(34px, 7.6vh, 60px); } .lead { margin: 10px 0 14px; } .modes button { padding-block: 9px; } #resume { padding-block: 8px; margin-bottom: 8px; } .title-foot { margin-top: 6px; } .title-copy { padding-bottom: 0; } }
 @media (max-height: 560px) and (min-width: 761px) { #ribbon { display: none; } #telemetry { bottom: auto; top: calc(var(--t) + 70px); } #telemetry, .touch #telemetry { grid-template-columns: repeat(4, auto); gap: 3px 18px; } #telemetry .depth, .touch #telemetry .depth { grid-row: span 2; grid-column: auto; min-width: 0; } #telemetry dd { font-size: 14.5px; } #telemetry .depth b { font-size: 34px; } #toast { top: 44%; } .touch #prompt { bottom: var(--b); } .title-copy { padding: 0; } h1 { font-size: 34px; } .lead { margin: 8px 0; font-size: 15px; } .modes button { padding-block: 6px; min-height: 44px; } .touch #warp { right: calc(var(--r) + 190px); bottom: calc(var(--b) + 60px); } #caption { bottom: var(--b); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
