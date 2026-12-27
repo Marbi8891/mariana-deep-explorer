@@ -79,7 +79,7 @@ test('Escape abre la pausa y vuelve a cerrarla', async ({ page }) => {
   expect((await state(page)).state).toBe('paused');
   await page.keyboard.press('Escape');
   await expect(page.locator('#pause')).toBeHidden();
-  expect((await state(page)).state).toBe('playing');
+  await page.waitForFunction(() => window.__app.state === 'playing'); // el evento close llega después de ocultarse
 });
 
 test('quien solo baja recibe la indicación hacia la fosa', async ({ page }) => {
@@ -95,7 +95,7 @@ test('quien solo baja recibe la indicación hacia la fosa', async ({ page }) => 
 
 test('desde la llanura, siguiendo el rumbo, se llega al Abismo Challenger', async ({ page }) => {
   await board(page);
-  await page.evaluate(() => { window.__app.assist = false; window.__app.warpIndex = 3; });
+  await page.evaluate(() => { window.__app.assist = false; window.__app.time.index = 3; });
   await simulate(page, ['ShiftLeft'], 'a.guided');
   await simulate(page, ['Space'], 'a.sub.dynamics.altitude > 14');
   const cruise = await simulate(page, ['KeyW'], 'a.sub.dynamics.position.z < 15');
@@ -250,7 +250,7 @@ test('tocar un mando desconecta el piloto automático', async ({ page }) => {
   await page.click('#pilot');
   await page.waitForFunction(() => window.__app.sub.depth > 8);
   await hold(page, 'w', 400);
-  expect(await page.evaluate(() => [window.__app.autopilot.active, window.__app.warpIndex])).toEqual([false, 1]);
+  expect(await page.evaluate(() => [window.__app.autopilot.active, window.__app.time.index])).toEqual([false, 1]);
 });
 
 test('la guía inicial avanza al hacer cada gesto y no vuelve a salir', async ({ page }) => {

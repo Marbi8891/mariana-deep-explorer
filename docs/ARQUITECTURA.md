@@ -47,6 +47,10 @@
 
 **ADR-11. Wikipedia como complemento, no como fuente.** Aceptada. Las fichas siguen apoyándose en bases de datos y artículos científicos; Wikipedia añade contexto y se avisa cuando no coincide. Los datos incluidos funcionan siempre; la consulta en directo solo es posible fuera de un iframe aislado. Contrapartida: los resúmenes incluidos envejecen y hay que revisarlos a mano (`seen` en `wikipedia.js`).
 
+**ADR-12. `App` coordina y delega.** Aceptada. El ritmo del tiempo (`TimeKeeper`) y la memoria de la inmersión (`DiveRecorder`) salen de `App` porque son reglas propias que se pueden probar sin navegador. No se introduce un bus de eventos ni un gestor de estado: con un solo coordinador, el flujo se sigue leyendo de arriba abajo.
+
+**ADR-13. Política de seguridad de contenido.** Aceptada. Se inyecta al compilar: solo código propio, y de fuera únicamente Wikipedia. Los estilos en línea se permiten porque GSAP y el HUD los usan para animar. GitHub Pages no admite cabeceras propias, así que va en una etiqueta `meta`, que no cubre `frame-ancestors`. El archivo autónomo no la lleva: su código está incrustado.
+
 ## Rendimiento
 
 - **Web Worker**: los bloques se calculan fuera del hilo principal (`ocean/terrain.worker.js`), hasta tres a la vez. Medido: unos 21 ms por bloque denso en la primera ejecución y 0,95 ms en caliente. Lo que evita es sobre todo el tirón inicial. Si el navegador no permite workers, se calcula uno por fotograma.

@@ -8,7 +8,8 @@ import { Input } from '../navigation/Input.js';
 import { TouchControls } from '../navigation/TouchControls.js';
 import { Autopilot } from '../navigation/Autopilot.js';
 import { GuidedTour } from '../navigation/GuidedTour.js';
-import { Hud, WARPS } from '../hud/Hud.js';
+import { TimeKeeper, WARPS } from '../navigation/TimeKeeper.js';
+import { Hud } from '../hud/Hud.js';
 import { SciencePanel } from '../hud/SciencePanel.js';
 import { PerfPanel } from '../hud/PerfPanel.js';
 import { Dialogs } from '../hud/Dialogs.js';
@@ -16,7 +17,7 @@ import { $, geo, fmt } from '../hud/dom.js';
 import { ExpeditionLog } from '../interactions/ExpeditionLog.js';
 import { Missions } from '../interactions/Missions.js';
 import { takePhoto } from '../interactions/photo.js';
-import { crossed } from '../scientific-data/milestones.js';
+import { DiveRecorder } from '../interactions/DiveRecorder.js';
 import { Scanner } from '../interactions/Scanner.js';
 import { AudioEngine } from '../audio/AudioEngine.js';
 import { Narrator } from '../audio/Narrator.js';
@@ -51,8 +52,8 @@ export class App {
     this.tour = new GuidedTour(this);
     this.autopilot = new Autopilot(this);
     this.assist = true;
-    this.warpIndex = 1;
-    this.warp = 1;
+    this.time = new TimeKeeper();
+    this.recorder = new DiveRecorder(this.log, (m) => this.hud.milestone(m));
     this.course = null;
     this.mode = 'explore';
     this.state = 'title';
@@ -88,6 +89,8 @@ export class App {
     $('[data-action=tour-voice]').setAttribute('aria-pressed', String(this.narrator.voice !== 'none'));
     this.showTitle();
   }
+  get warp() { return this.time.warp; }
+  get track() { return this.recorder.track; }
   get playing() { return this.state === 'playing'; }
 
   #loadSettings() {
@@ -196,10 +199,8 @@ export class App {
     this.hud.maxDepth = 0;
     this.intro.reset();
     this.sub.dynamics.expeditionTime = dive?.time ?? 0;
-    this.track = dive?.track ?? [[0, 0]];
-    this.saveClock = 0;
+    this.recorder.begin(dive);
     if (dive) { this.#placeAt(dive.x, dive.y, dive.z); this.cameraRig.yaw = this.sub.yaw = dive.yaw; this.zone = zoneAt(dive.depth); this.hud.setZone(this.zone, false); this.hud.maxDepth = dive.depth; }
-    this.lastDepth = this.sub.depth;
     document.documentElement.dataset.state = 'playing';
     $('#hud').hidden = false;
     this.input.setEnabled(true);
@@ -219,7 +220,7 @@ export class App {
   }
 
   pause(dialog, detail) {
-    if (this.state === 'playing') { this.#saveDive(); this.state = 'paused'; this.input.setEnabled(false); this.audio.setPaused(true); this.narrator.pause(); }
+    if (this.state === 'playing') { if (!this.tour.active) this.recorder.save(this.#snapshot()); this.state = 'paused'; this.input.setEnabled(false); this.audio.setPaused(true); this.narrator.pause(); }
     this.dialogs.show(dialog, detail);
   }
   resume() {
@@ -251,7 +252,7 @@ export class App {
       case 'camera': { const m = this.cameraRig.next(); this.audio.click(); this.hud.toast(`Cámara: ${m.label}`, '', { hold: 0.9 }); break; }
       case 'lamps': this.sub.lamps.on = !this.sub.lamps.on; this.audio.click(); $('[data-action=lamps]').setAttribute('aria-pressed', String(this.sub.lamps.on)); break;
       case 'sonar': this.pingSonar(); break;
-      case 'warp': this.setWarpIndex((this.warpIndex + 1) % WARPS.length); break;
+      case 'warp': this.setWarpIndex((this.time.index + 1) % WARPS.length); break;
       case 'warpTo': this.setWarpIndex(value); break;
       case 'interact': this.interact(); break;
       case 'autopilot': this.toggleAutopilot(); break;
@@ -319,24 +320,10 @@ export class App {
     this.hud.toast('Algo se acerca al cebo', 'Mantén la posición y mira al frente.', { hold: 3 });
   }
 
-  /** Guarda dónde estás para continuar otro día. El documental no se guarda. */
-  #saveDive() {
-    if (this.tour.active || this.sub.depth < 5) return;
-    const { x, y, z } = this.sub.dynamics.position;
-    this.log.dive = { x, y, z, yaw: this.sub.yaw, depth: Math.round(this.sub.depth), time: this.sub.dynamics.expeditionTime, mode: this.mode, night: Boolean(this.night), finished: this.finished, track: this.track };
-    this.log.save();
-  }
-
-  /** Perfil de la inmersión, máximo histórico, referencias cruzadas y guardado periódico. */
-  #record(dt) {
-    const { depth, expeditionTime } = this.sub.dynamics;
-    const { log, track } = this;
-    if (Math.abs(depth - track.at(-1)[1]) > 25 || expeditionTime - track.at(-1)[0] > 600) track.push([Math.round(expeditionTime), Math.round(depth)]);
-    if (track.length > 700) this.track = track.filter((_, i) => i % 2 === 0 || i === track.length - 1);
-    if (!this.tour.active) for (const m of crossed(this.lastDepth, depth)) this.hud.milestone(m);
-    this.lastDepth = depth;
-    log.deepest = Math.max(log.deepest, depth);
-    if ((this.saveClock += dt) > 8) { this.saveClock = 0; this.#saveDive(); }
+  /** Lo necesario para continuar otro día. */
+  #snapshot() {
+    const { position: { x, y, z }, depth, expeditionTime } = this.sub.dynamics;
+    return { x, y, z, yaw: this.sub.yaw, depth: Math.round(depth), time: expeditionTime, mode: this.mode, night: Boolean(this.night), finished: this.finished };
   }
 
   stopAutopilot(title, body) {
@@ -367,7 +354,7 @@ export class App {
     this.hud.toast('Los mandos son tuyos', 'Exploración libre desde aquí.');
   }
 
-  setWarpIndex(i) { this.warpIndex = i; this.assisting = null; this.audio.click(); }
+  setWarpIndex(i) { this.time.index = i; this.assisting = null; this.audio.click(); }
 
   pingSonar() {
     if (this.world.sonarAge < 1.5) return;
@@ -443,7 +430,7 @@ export class App {
     this.fauna.clear();
     this.scanner.reset();
     this.world.bait.clear(this.fauna);
-    this.lastDepth = -y;
+    this.recorder.moveTo(-y);
     this.world.seafloor.flush(this.sub.position);
   }
   #fade(fn) { gsap.timeline().to('#fade', { opacity: 1, duration: 0.45 }).add(fn).to('#fade', { opacity: 0, duration: 0.9 }, '+=0.15'); }
@@ -481,7 +468,8 @@ export class App {
       rig.rotate(l.x, l.y);
       if (this.playing) this.#pilot(dt, axes, l);
       Object.assign(sub.input, { forward: axes.forward, right: axes.right, up: axes.up });
-      this.#regulateTime(dt);
+      const { goal, note } = this.time.update(dt, d, sub.input.up, this.assisting);
+      this.hud.setWarp(this.time.index, goal, note);
       d.step(dt, this.warp, sub.input, sub.updateBasis());
     }
     if (this.tour.active) this.input.takeLook();
@@ -510,30 +498,6 @@ export class App {
     if (!this.autopilot.steer(dt, axes, Boolean(look.x || look.y))) return;
     const { name } = this.autopilot.target;
     this.stopAutopilot(name, name === 'Superficie' ? 'Estás de vuelta. El buque te espera.' : 'Has llegado. Acércate a la baliza para investigarla.');
-  }
-
-  /** Compresión temporal efectiva: se reduce cerca del fondo y ante especies sin catalogar. */
-  #regulateTime(dt) {
-    const d = this.sub.dynamics;
-    const wanted = WARPS[this.warpIndex];
-    const sinking = d.velocity.y < -0.3 || this.sub.input.up < 0;
-    const near = sinking ? Math.max(1.5, d.altitude / 4) : this.#cruiseLimit();
-    let goal = wanted;
-    let note = '';
-    if (near < goal) { goal = near; note = 'fondo cercano'; }
-    if (this.assisting && goal > 1) { goal = 1; note = 'especie sin identificar'; }
-    this.warp += (goal - this.warp) * (1 - Math.exp(-dt * (goal < this.warp ? 9 : 1.8)));
-    if (Math.abs(goal - this.warp) < 0.02) this.warp = goal;
-    this.hud.setWarp(this.warpIndex, goal, note);
-  }
-
-  /** En vuelo horizontal manda el relieve que viene, no el que hay debajo: sobre la llanura se puede correr. */
-  #cruiseLimit() {
-    const { position: p, velocity: v } = this.sub.dynamics;
-    const speed = Math.hypot(v.x, v.z);
-    let clear = this.sub.dynamics.altitude;
-    if (speed > 0.1) for (const ahead of [25, 60, 110]) clear = Math.min(clear, p.y + seafloorDepth(p.x + (v.x / speed) * ahead, p.z + (v.z / speed) * ahead));
-    return clear > 8 ? Math.max(20, clear / 3) : 5;
   }
 
   /** Quien solo desciende acaba en la llanura, a 3 km de la fosa: hay que decírselo. */
@@ -569,7 +533,7 @@ export class App {
     const result = scanner.update(dt, this.target);
     if (result === 'done') { const s = scanner.active.species; scanner.reset(); this.identify(s); }
     if (result === 'lost') this.hud.toast('Señal perdida', 'Mantén al animal a la vista.', { hold: 1.2 });
-    this.#record(dt);
+    this.recorder.update(dt, sub.dynamics, this.tour.active ? null : () => this.#snapshot());
     this.missions.update(dt);
     this.coach.update(dt);
     if (!this.tour.active && !this.coach.active) this.intro.watch(engine.camera.position, this.context.forward);

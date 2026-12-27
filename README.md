@@ -1,88 +1,104 @@
-# MARIANA DEEP EXPLORER
+# Mariana Deep Explorer
 
-Simulador 3D de una expedición a la Fosa de las Marianas, de la superficie al Abismo Challenger (10 935 ± 6 m). Funciona en el navegador, sin servidor ni recursos externos: modelos, texturas y sonido ambiental se generan por código; solo la narración está grabada.
+[![Pruebas](https://github.com/Marbi8891/mariana-deep-explorer/actions/workflows/ci.yml/badge.svg)](https://github.com/Marbi8891/mariana-deep-explorer/actions/workflows/ci.yml)
 
-## Ejecutar
+Simulador 3D de una inmersión a la fosa de las Marianas, de la superficie del Pacífico al Abismo Challenger (10 935 ± 6 m). Funciona en el navegador, sin instalar nada.
 
-Necesitas Node.js 22.12 o posterior.
+**[Abrir la web](https://marbi8891.github.io/mariana-deep-explorer/)** · **[Ir directo al simulador](https://marbi8891.github.io/mariana-deep-explorer/simulador/)**
+
+![El sumergible en la superficie, junto al buque de apoyo](docs/img/portada.jpg)
+
+## Qué ofrece
+
+- **Tres modos**: documental narrado de 13 paradas, exploración libre y modo científico con perfiles de presión, temperatura, densidad y sonido.
+- **Once especies reales**, cada una solo en su rango de profundidad documentado, con ficha y fuentes.
+- **Datos con procedencia**: cada cifra indica si está medida, estimada, simulada o recreada.
+- **Piloto automático, 12 misiones, inmersión nocturna, cebo, foto, cuestionario** y guardado de la partida.
+- **Wikipedia en contexto**, con aviso cuando no coincide con la fuente científica.
+- **Teclado, ratón, táctil y mando.** Calidad gráfica adaptable al equipo.
+
+![Medusa identificada a 3 700 metros, con telemetría y mandos](docs/img/inmersion.jpg)
+
+## Decisiones técnicas
+
+| Tema | Solución | Por qué |
+|---|---|---|
+| Relieve | Bloques generados en un Web Worker, con niveles de detalle y reciclado | El hilo principal no se detiene y la memoria no crece |
+| Partículas | Un solo búfer animado en el shader | Miles de partículas sin trabajo por partícula en CPU |
+| Fauna | Mallas instanciadas con dos niveles de detalle, creadas al necesitarse | Pocas llamadas de dibujo y arranque rápido |
+| Tiempo | Se acelera el reloj, no el sumergible | Velocidad, profundidad y presión siguen siendo coherentes |
+| Física y datos | Módulos sin Three.js | Se prueban en Node, sin navegador |
+| Dependencias | Three.js, GSAP y una tipografía | Menos peso y menos mantenimiento |
+
+El razonamiento completo, con alternativas y contrapartidas, está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+
+## Calidad
+
+- **30 pruebas** de física, relieve, datos y lógica, y **31 en navegador**, que recorren la expedición completa.
+- **Accesibilidad**: auditoría automática WCAG 2.2 AA con axe en la web y en las ventanas del simulador.
+- **Seguridad**: política de seguridad de contenido (CSP) sin código en línea, `npm audit` en cada cambio y Dependabot.
+- **Privacidad**: sin cookies ni analítica. El progreso se guarda solo en el navegador.
+
+Qué está comprobado, cómo y qué no lo está: [docs/VERIFICACION.md](docs/VERIFICACION.md).
+
+## Empezar
+
+Necesitas Node.js 22.12 o posterior. El navegador debe admitir WebGL 2.
 
 ```bash
 npm install
-npm run dev        # desarrollo, http://localhost:5173
-npm run build      # producción en dist/
-npm run preview    # sirve dist/ en http://localhost:4173
+npm run dev               # desarrollo, http://localhost:5173
 ```
 
-`npm run build:standalone` genera `dist-standalone/index.html`, un único archivo que se abre con doble clic. `dist/` es estático y usa rutas relativas: vale cualquier hosting.
+| Orden | Qué hace |
+|---|---|
+| `npm test` | Pruebas de lógica |
+| `npm run lint` | Análisis estático |
+| `npm run build:site && npm run test:e2e` | Pruebas en navegador (la primera vez, `npx playwright install chromium`) |
+| `npm run build` | Simulador en `dist/` |
+| `npm run build:site` | Web y simulador en `site/`, listos para cualquier alojamiento estático |
+| `npm run build:standalone` | Simulador en un solo HTML que se abre con doble clic |
 
-```bash
-npm test           # física, relieve, datos y exportación (27 pruebas)
-npm run lint
-npx playwright install chromium   # solo la primera vez
-npm run test:e2e   # 27 pruebas en navegador; antes, npm run build
-```
+`SITE_URL=https://tu-dominio npm run build:site` añade direcciones canónicas, mapa del sitio e imagen para redes. En GitHub Pages lo hace el flujo «Publicar web», que se lanza a mano.
 
-Requisito del navegador: WebGL 2 (Chrome, Edge, Firefox o Safari 15 en adelante). Con `?debug` en la URL queda `window.__app` en la consola; con `?manual`, el bucle no arranca y se avanza con `__app.engine.tick(dt)`.
-
-## Inicio
-
-Portada frente al Pacífico → eliges modo → la cámara sube al sumergible, se abre la escotilla y entras → arrancas en la cabina, a flote. «Omitir embarque» salta la secuencia.
+Para depurar: `?debug` deja la aplicación en `window.__app` y `?manual` detiene el bucle.
 
 ## Controles
 
 | Tecla | Acción | Tecla | Acción |
 |---|---|---|---|
-| W / S | Avanzar / retroceder | Q | Sónar |
-| A / D o ← / → | Girar | L | Focos |
-| ↑ / ↓ (o Espacio / Mayús) | Subir / bajar | 1-4, T | Ritmo del tiempo ×1, ×5, ×20, ×60 |
-| Arrastrar, rueda | Girar, acercar o alejar la cámara | M / B | Mapa / catálogo |
-| C | Cámara: exterior, cabina, cinemática | R | Muestra de agua |
-| **G** | **Piloto automático hasta el rumbo** | Z / X, RePág / AvPág | Desplazamiento lateral, inclinar la proa |
-| E o clic | Identificar, investigar | N / F / Esc | Sonido / pantalla completa / pausa |
+| **G** | **Piloto automático** | U | Volver a la superficie |
+| W / S | Avanzar, retroceder | E o clic | Identificar, investigar |
+| A / D | Girar | R / V | Tomar muestra, soltar cebo |
+| ↑ / ↓ | Subir, bajar | K / O | Foto, misiones |
+| 1-4 | Ritmo del tiempo | M / B / J | Mapa, catálogo, Wikipedia |
+| C / L / Q | Cámara, focos, sónar | N / F / Esc | Sonido, pantalla completa, pausa |
 
-La primera vez, una guía de cuatro pasos enseña los mandos. Las teclas W A S D ↑ ↓ se ven en pantalla y también responden al ratón.
+## Estructura
 
-**Cómo llegar**: pulsa G. Si pilotas tú y solo desciendes, acabas en la llanura abisal, a 3,2 km de la fosa. El marcador naranja señala el Abismo Challenger desde el principio. Sube unos 10 m sobre el fondo y avanza con ×20.
+```text
+src/
+  scientific-data/   especies, zonas, puntos de interés, fuentes
+  physics/           agua de mar, relieve y dinámica (sin Three.js)
+  ocean/ creatures/ submarine/ scenes/   lo que se ve
+  navigation/        entrada, piloto automático, ritmo del tiempo, documental
+  interactions/      escáner, muestras, misiones, registro de la inmersión
+  hud/ audio/ core/  interfaz, sonido y coordinación
+web/                 página de presentación
+tools/               montaje de la web y grabación de la narración
+tests/               lógica (*.test.js) y navegador (e2e/)
+```
 
-**Rendimiento**: Pausa → Mostrar rendimiento → Medir en 4 escenas. «Copiar informe» deja las cifras listas para pegar.
+## Limitaciones
 
-En pantalla táctil aparecen una palanca y botones de subir, bajar y muestra. Se gira arrastrando sobre la escena.
+- El relieve imita la forma de la fosa, pero no es su batimetría real. La distancia horizontal está comprimida 15 veces.
+- Los animales son modelos aproximados y mucho más abundantes que en la realidad.
+- El rendimiento se ha medido sin tarjeta gráfica; falta contrastarlo en equipos reales.
 
-## Modos
+Más detalle en [docs/FISICA.md](docs/FISICA.md) y [docs/DATOS.md](docs/DATOS.md).
 
-- **Documental**: 13 paradas con narración escrita y grabada con voz neuronal (Capitán o Dora, a elegir en Pausa). Se puede detener, saltar o tomar los mandos.
-- **Exploración**: pilotaje libre.
-- **Científico**: exploración más un panel con perfiles, magnitudes derivadas, geología y especies documentadas a esa cota.
+## Autoría y licencia
 
-Cada especie se presenta la primera vez que aparece, con una explicación breve escrita y hablada. Se puede desactivar en Pausa. Los textos y las voces se regeneran con [tools/voice](tools/voice/README.md).
+Proyecto de **Mrabeh Fathi Boussayff** ([@Marbi8891](https://github.com/Marbi8891)). Todos los derechos reservados: el código se puede consultar, pero no reutilizar sin permiso.
 
-## Funciones añadidas
-
-- **12 misiones** (O) y **escala de profundidad** con diez referencias reales y sus fuentes.
-- **Inmersión nocturna**: luna, estrellas y migración vertical del pez linterna a 20-200 m.
-- **Cebo** (V): solo acuden las tres especies estudiadas así.
-- **Foto** (K), **cuestionario** generado a partir del catálogo, **regreso a la superficie** (U) y perfil de la inmersión.
-- **Continuar expedición**: la posición se guarda en el navegador cada pocos segundos.
-- **Wikipedia** (J): datos de la zona y del animal que tienes delante. Resumen incluido y, fuera de un iframe, entradilla, imagen y fecha en directo desde la API de MediaWiki (caché de una semana).
-- **Mando** estándar (Gamepad API).
-
-## Web
-
-`npm run build:site` monta en `site/` la web de presentación (`web/`) con el simulador en `site/simulador/`. Son archivos estáticos: sirven en cualquier alojamiento.
-
-- **GitHub Pages**: activa Settings → Pages → Source: GitHub Actions y lanza a mano el flujo «Publicar web».
-- **Hostinger, Netlify, Vercel u otro**: sube el contenido de `site/`.
-- `SITE_URL=https://tu-dominio npm run build:site` añade la dirección canónica y la imagen para redes.
-
-El gráfico de especies se genera desde `species.js`. Para la primera vista previa: `npx vite preview --outDir site`.
-
-## Documentación
-
-- [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): módulos, flujo, decisiones y rendimiento.
-- [docs/CUMPLIMIENTO.md](docs/CUMPLIMIENTO.md): cada requisito del encargo, dónde está y cómo se comprobó.
-- [docs/FISICA.md](docs/FISICA.md): modelos, validación y limitaciones.
-- [docs/DATOS.md](docs/DATOS.md): qué es medido, estimado, simulado o recreado, y las fuentes.
-
-## Licencias de terceros
-
-Three.js (MIT), GSAP (licencia estándar gratuita de GreenSock) y Archivo (SIL OFL 1.1). Narración sintetizada con Kokoro-82M (Apache 2.0). No se incluyen modelos 3D ni texturas de terceros.
+De terceros: Three.js (MIT), GSAP (licencia estándar de GreenSock), Archivo (SIL OFL 1.1), narración sintetizada con Kokoro-82M (Apache 2.0) y resúmenes basados en Wikipedia (CC BY-SA 4.0).

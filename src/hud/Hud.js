@@ -7,8 +7,8 @@ import { absoluteAtm, temperatureAt } from '../physics/seawater.js';
 import { toGeographic } from '../physics/bathymetry.js';
 
 import { NIGHT } from '../ocean/sky.js';
+import { WARPS } from '../navigation/TimeKeeper.js';
 
-export const WARPS = [1, 5, 20, 60];
 const v = new Vector3();
 const span = (m) => (m > 999 ? `${fmt(m / 1000, 1)} km` : `${fmt(m)} m`);
 

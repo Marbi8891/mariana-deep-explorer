@@ -13,5 +13,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     launchOptions: { executablePath: process.env.PW_CHROMIUM || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
   },
-  webServer: { command: 'npm run preview -- --port 4173 --strictPort', url: 'http://localhost:4173', reuseExistingServer: !process.env.CI },
+  webServer: [
+    { command: 'npm run preview -- --port 4173 --strictPort --bypass-lock', url: 'http://localhost:4173', reuseExistingServer: !process.env.CI },
+    { command: 'npm run preview -- --outDir site --port 4174 --strictPort --bypass-lock', url: 'http://localhost:4174', reuseExistingServer: !process.env.CI },
+  ],
 });
