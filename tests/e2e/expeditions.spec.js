@@ -109,5 +109,6 @@ test('museo: se abre desde la portada, cambia de maqueta y suelta el visor al ce
   await expect(page.locator('#museum .craft')).toContainText('22,00 × 2,87');
   await expect(page.locator('#museum canvas')).toHaveAttribute('aria-label', /Submarino Peral/);
   await page.keyboard.press('Escape');
-  expect(await page.evaluate(() => [window.__app.dialogs.viewer.active, window.__app.state])).toEqual([false, 'title']);
+  await expect(page.locator('#museum')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => [window.__app.dialogs.viewer.active, window.__app.state])).toEqual([false, 'title']); // «close» llega en una tarea posterior
 });
