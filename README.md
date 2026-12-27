@@ -15,6 +15,7 @@ Simulador 3D de una inmersión a la fosa de las Marianas, de la superficie del P
 - **Datos con procedencia**: cada cifra indica si está medida, estimada, simulada o recreada.
 - **Expediciones**: fosa de las Marianas y mar Rojo, cada una con su dirección, sus datos y su progreso ([cómo añadir otra](docs/EXPEDICIONES.md)).
 - **Sumergible con ingeniería real**: esfera de titanio, espuma sintáctica, diez propulsores, lastres y brazos hidráulicos que recogen las muestras.
+- **Museo de sumergibles y buzos**: maquetas 3D a escala de cuatro naves históricas, del MDE-01 y de siete buzos, de la Antigüedad a hoy.
 - **Piloto automático, 12 misiones, inmersión nocturna, cebo, foto, cuestionario** y guardado de la partida.
 - **Wikipedia en contexto**, con aviso cuando no coincide con la fuente científica.
 - **Teclado, ratón, táctil y mando.** Calidad gráfica adaptable al equipo.
@@ -36,7 +37,7 @@ El razonamiento completo, con alternativas y contrapartidas, está en [docs/ARQU
 
 ## Calidad
 
-- **52 pruebas** de física, relieve, datos y lógica, y **40 en navegador**, que recorren cada expedición completa.
+- **55 pruebas** de física, relieve, datos y lógica, y **41 en navegador**, que recorren cada expedición completa.
 - **Accesibilidad**: auditoría automática WCAG 2.2 AA con axe en la web y en las ventanas del simulador.
 - **Seguridad**: política de seguridad de contenido (CSP) sin código en línea, `npm audit` en cada cambio y Dependabot.
 - **Privacidad**: sin cookies ni analítica. El progreso se guarda solo en el navegador.

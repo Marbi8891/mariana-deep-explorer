@@ -2,11 +2,12 @@ import { CapsuleGeometry, CircleGeometry, CylinderGeometry, DoubleSide, Group, L
 import { Kit } from '../submarine/Kit.js';
 import { SubmarineModel } from '../submarine/SubmarineModel.js';
 import { loft, sectionAt } from '../assets/loft.js';
+import { DIVER_MODELS } from './diver.js';
 
 const std = (color, roughness = 0.7, metalness = 0) => new MeshStandardMaterial({ color, roughness, metalness, side: DoubleSide });
 const materials = () => ({
   oak: std(0x6b4a2c), oakDark: std(0x553820), olive: std(0x8a6a41), copper: std(0xa8623a, 0.45, 0.35), copperOld: std(0x7f6a52, 0.6, 0.25), iron: std(0x2f3336, 0.55, 0.35), brass: std(0xc79a45, 0.35, 0.4),
-  steel: std(0x7d868b, 0.5, 0.3), steelDark: std(0x59626a, 0.55, 0.3), red: std(0x7c2f25, 0.7), white: std(0xd8dcda, 0.5), glass: std(0x16323c, 0.12, 0.2), rubber: std(0x1a1c1e, 0.85), person: std(0x4fdcf2, 0.8),
+  steel: std(0x7d868b, 0.5, 0.3), steelDark: std(0x59626a, 0.55, 0.3), red: std(0x7c2f25, 0.7), white: std(0xd8dcda, 0.5), glass: std(0x16323c, 0.12, 0.2), rubber: std(0x1a1c1e, 0.85), canvas: std(0xa89468, 0.95), canvasGrey: std(0x737d80, 0.95), marble: std(0xd9d6cc, 0.6), cloth: std(0xd3c7ac, 0.95), hair: std(0x2a1d15, 0.95), trunks: std(0x23415c, 0.9), neoprene: std(0x23282d, 0.85), plastic: std(0x3c444b, 0.55), accent: std(0xd9822b, 0.6), lead: std(0x4b5157, 0.75, 0.2), leather: std(0x4a3222, 0.75), leatherDark: std(0x2e2018, 0.7), rope: std(0xc9b88e, 0.95), skin: std(0xb98566, 0.75), person: std(0x4fdcf2, 0.8),
 });
 const PI = Math.PI;
 
@@ -114,7 +115,7 @@ function bathysphere(kit) {
   }
 }
 
-const HISTORIC = { turtle, ictineo, peral, bathysphere };
+const MODELS = { turtle, ictineo, peral, bathysphere, ...DIVER_MODELS };
 
 /** Figura de 1,75 m para dar escala. */
 export function person() {
@@ -136,7 +137,7 @@ export function buildCraft(id) {
     return group;
   }
   const kit = new Kit();
-  HISTORIC[id](kit);
+  MODELS[id](kit);
   kit.build(materials(), group);
   return group;
 }

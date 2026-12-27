@@ -58,7 +58,7 @@
 Opciones: A) una copia del código por lugar; B) parámetros sueltos repartidos por el motor; C) un objeto `place` con todo lo del lugar. Se elige C. La expedición se fija una vez, antes de cargar el motor, y cambiar de lugar es abrir otra dirección: no hay que desmontar escenas ni vigilar fugas de memoria. Contrapartidas: el cambio recarga la página, y `place` es un estado global de solo lectura. El HTML único crece con cada expedición porque lleva dentro todas las voces (de 5,9 a 9,7 MB con dos); en la web cada una se descarga solo al elegirla.
 
 **ADR-16. El museo modela solo naves históricas y el sumergible propio.** Aceptada, 27 de diciembre de 2026.
-Las maquetas de `src/museum/` son naves de 1775 a 1930. Los sumergibles modernos (Trieste, Alvin, Titan) son diseños de una organización concreta: aparecen con datos y fuentes, sin maqueta. Las medidas de cada ficha se contrastan con la geometría en `tests/museum.test.js`; los detalles pequeños están simplificados o recreados, y el museo lo dice. Usa el mismo visor 3D que las fichas de especies, sin otro contexto WebGL.
+Las maquetas de `src/museum/` son naves de 1775 a 1930. Los sumergibles modernos (Trieste, Alvin, Titan) son diseños de una organización concreta: aparecen con datos y fuentes, sin maqueta. Las medidas de cada ficha se contrastan con la geometría en `tests/museum.test.js`; los detalles pequeños están simplificados o recreados, y el museo lo dice. Usa el mismo visor 3D que las fichas de especies, sin otro contexto WebGL. La serie de buzos (`src/museum/diver.js`) comparte cuerpo, manos y botas; su equipo es genérico y no copia piezas con marca.
 
 ## Rendimiento
 

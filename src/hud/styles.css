@@ -184,7 +184,7 @@ select { font: inherit; font-size: 16px; color: inherit; background: #0b2534; bo
 .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 0 32px; } .keys div { display: flex; align-items: center; gap: 6px; min-height: 42px; border-bottom: 1px solid #ffffff17; } .keys span { margin-left: auto; text-align: right; color: #cfe3e8; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 2px; margin-top: 12px; } .grid button { text-align: left; padding: 12px 14px; background: #0a2231; min-height: 82px; } .grid button:hover { background: #103449; } .grid b { display: block; font-size: 16.5px; font-weight: 640; line-height: 1.25; } .grid i { color: #bfe3ea; } .grid span { display: block; font-size: 13.5px; color: var(--dim); } .grid .unknown { opacity: .88; } 
 .crafts { display: flex; flex-wrap: wrap; gap: 2px; } .crafts button { flex: 1 1 130px; text-align: left; padding: 10px 14px; background: #0a2231; } .crafts button:hover { background: #103449; } .crafts button[aria-pressed=true] { background: #15506a; } .crafts b, .crafts span { display: block; }
-#museum .stage .viewer { height: min(46vh, 400px); margin-top: 2px; } #museum .in > p { margin-bottom: 10px; } .craft { display: grid; gap: 10px; } .craft .who { color: var(--dim); }
+#museum .stage .viewer { height: min(46vh, 400px); margin-top: 2px; } #museum .in > p { margin-bottom: 10px; } #museum .in > .crafts + h3 { margin-top: 12px; } .craft { display: grid; gap: 10px; } .craft .who { color: var(--dim); }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .split .viewer { height: 100%; min-height: 300px; }
 .scroll { overflow-x: auto; } .samples { width: 100%; border-collapse: collapse; font-size: 14px; } .samples th { text-align: left; color: var(--dim); font-weight: 400; } .samples :is(th, td) { padding: 6px 14px 6px 0; border-bottom: 1px solid #ffffff17; white-space: nowrap; }
 .prov { display: grid; gap: 8px; margin: 12px 0; } .prov div { display: grid; grid-template-columns: 9em 1fr; } .prov b { font-weight: 640; }
@@ -223,7 +223,7 @@ select { font: inherit; font-size: 16px; color: inherit; background: #0b2534; bo
   #pad { right: auto; left: var(--l); bottom: var(--b); } .touch #pilot { right: auto; left: var(--l); bottom: calc(var(--b) + 138px); padding: 5px 12px; max-width: 160px; font-size: 14px; } .touch #pilot small { display: none; } #coach { top: 41%; } body:has(#coach:not([hidden])) #toast { top: 60%; }
   .touch #telemetry { top: calc(var(--t) + 112px); } .touch #prompt { bottom: calc(var(--b) + 222px); }
   .caption-controls button { padding: 0 8px; }
-  #museum .stage .viewer { height: 230px; } .maps, .split { grid-template-columns: minmax(0, 1fr); } .split .viewer { min-height: 210px; } .pois { grid-template-columns: minmax(0, 1fr); } .prov div { grid-template-columns: 1fr; }
+  #museum .stage .viewer { height: 230px; } #museum h2 { padding-right: 34px; } .crafts { flex-wrap: nowrap; overflow-x: auto; } .crafts button { flex: 0 0 136px; } .maps, .split { grid-template-columns: minmax(0, 1fr); } .split .viewer { min-height: 210px; } .pois { grid-template-columns: minmax(0, 1fr); } .prov div { grid-template-columns: 1fr; }
   #toast { top: 43%; } #intro.waiting { visibility: hidden; } body:has(#intro:not([hidden]), #wiki .body:not([hidden])) #toast { left: 50%; max-width: 86vw; }
 }
 /* Ventana pequeña de ordenador: no caben a la vez las fichas y las teclas en pantalla */

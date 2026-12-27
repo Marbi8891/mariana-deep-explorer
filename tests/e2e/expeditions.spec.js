@@ -104,7 +104,7 @@ test('museo: se abre desde la portada, cambia de maqueta y suelta el visor al ce
   await page.goto('/?debug');
   await page.waitForFunction(() => window.__app?.state === 'title');
   await page.click('#title [data-open=museum]');
-  await expect(page.locator('#museum [data-craft]')).toHaveCount(5);
+  await expect(page.locator('#museum [data-craft]')).toHaveCount(12);
   await page.click('[data-craft=peral]');
   await expect(page.locator('#museum .craft')).toContainText('22,00 × 2,87');
   await expect(page.locator('#museum canvas')).toHaveAttribute('aria-label', /Submarino Peral/);

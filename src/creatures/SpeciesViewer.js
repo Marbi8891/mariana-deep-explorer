@@ -48,7 +48,8 @@ export class SpeciesViewer {
   #present(object, label, distance, yaw) {
     const size = new Box3().setFromObject(object);
     size.getCenter(object.position).negate();
-    this.distance = size.getSize(new Vector3()).length() * distance;
+    const real = size.getSize(new Vector3());
+    this.distance = Math.max(real.length() * distance, real.y * 2.35); // que lo alto quepa entero
     this.scene.add(object);
     this.canvas.setAttribute('aria-label', label);
     this.yaw = yaw;

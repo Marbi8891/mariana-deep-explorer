@@ -24,6 +24,8 @@ export class Kit {
   box(material, size, p, r, bevel = 0.012) { return this.add(material, new RoundedBoxGeometry(...size, 2, Math.min(bevel, ...size.map((x) => x / 2.1))), p, r); }
   /** Manguera o cable que pasa por varios puntos. */
   hose(material, points, r) { return this.add(material, tentacle(points, r, r, points.length * 5, 7)); }
+  /** Giro que lleva el eje Y a una dirección. */
+  along(d) { return new Quaternion().setFromUnitVectors(Y, d); }
   /** Pieza apoyada en una superficie: su eje Y sigue la normal. */
   on(material, g, { p, n }, lift = 0) { return this.add(material, g, p.clone().addScaledVector(n, lift).toArray(), new Quaternion().setFromUnitVectors(Y, n)); }
 
