@@ -1,6 +1,6 @@
-const KEY = 'mariana-deep-explorer:v1';
+import { place } from '../expeditions/active.js';
 
-/** Descubrimientos, muestras y puntos visitados. Se guarda en el navegador si este lo permite. */
+/** Descubrimientos, muestras y puntos visitados. Se guarda en el navegador, si este lo permite, aparte para cada expedición. */
 export class ExpeditionLog {
   constructor() {
     this.discoveries = {};
@@ -11,11 +11,11 @@ export class ExpeditionLog {
     this.feats = {};
     this.deepest = 0;
     this.dive = null; // inmersión en curso, para continuarla otro día
-    try { Object.assign(this, JSON.parse(localStorage.getItem(KEY) ?? '{}')); } catch { /* sin almacenamiento: dura lo que la sesión */ }
+    try { Object.assign(this, JSON.parse(localStorage.getItem(place.storage) ?? '{}')); } catch { /* sin almacenamiento: dura lo que la sesión */ }
   }
   save() {
     const { discoveries, samples, visited, completed, missions, feats, deepest, dive } = this;
-    try { localStorage.setItem(KEY, JSON.stringify({ discoveries, samples, visited, completed, missions, feats, deepest, dive })); } catch { /* ídem */ }
+    try { localStorage.setItem(place.storage, JSON.stringify({ discoveries, samples, visited, completed, missions, feats, deepest, dive })); } catch { /* ídem */ }
   }
   discover(id, depth) {
     if (this.discoveries[id]) return false;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { samplesToCsv } from '../src/interactions/csv.js';
 import { computeChunk, borderRing, SIZE } from '../src/ocean/terrain.js';
-import { seafloorDepth } from '../src/physics/bathymetry.js';
+import { ground } from '../src/expeditions/marianas/relief.js';
 import { FrameStats } from '../src/core/FrameStats.js';
 
 test('CSV: coma decimal, separador y escapado', () => {
@@ -14,11 +14,11 @@ test('CSV: las muestras guardadas por versiones anteriores, sin coordenadas, no 
 });
 test('bloque de relieve: alturas exactas y normales unitarias', () => {
   const n = 14;
-  const c = computeChunk(3, 40, n);
+  const c = computeChunk(3, 40, n, ground);
   assert.equal(c.position.length / 3, (n + 1) ** 2 + borderRing(n).length);
   for (const k of [0, n, (n + 1) * n]) {
     const [x, y, z] = c.position.slice(k * 3, k * 3 + 3);
-    assert.ok(Math.abs(y + c.y0 + seafloorDepth(3 * SIZE + x, 40 * SIZE + z)) < 0.01);
+    assert.ok(Math.abs(y + c.y0 + ground(3 * SIZE + x, 40 * SIZE + z)) < 0.01);
     assert.ok(Math.abs(Math.hypot(...c.normal.slice(k * 3, k * 3 + 3)) - 1) < 1e-5);
   }
 });

@@ -1,4 +1,5 @@
 import { fmt } from '../hud/dom.js';
+import { place } from '../expeditions/active.js';
 
 /** Dibuja un fotograma sin interfaz y le añade una franja con profundidad y contenido. */
 export function takePhoto(app, subject) {
@@ -14,6 +15,6 @@ export function takePhoto(app, subject) {
   g.textBaseline = 'middle'; g.fillStyle = '#e4f5f8';
   g.font = `600 ${Math.round(band * 0.42)}px "Archivo Variable", Arial, sans-serif`;
   g.fillText([`${fmt(sub.depth)} m`, subject?.common].filter(Boolean).join(' · '), band * 0.5, src.height + band / 2);
-  g.textAlign = 'right'; g.fillStyle = '#9dbfc9'; g.fillText('Mariana Deep Explorer', c.width - band * 0.5, src.height + band / 2);
+  g.textAlign = 'right'; g.fillStyle = '#9dbfc9'; g.fillText(place.title, c.width - band * 0.5, src.height + band / 2);
   return c.toDataURL('image/jpeg', 0.92);
 }

@@ -2,16 +2,16 @@ import { Color, FogExp2, DirectionalLight, HemisphereLight, Mesh, SphereGeometry
 import { WATER_GLSL } from '../core/waterShader.js';
 import { SKY_GLSL, NIGHT } from './sky.js';
 import { lightFraction } from '../physics/seawater.js';
+import { place } from '../expeditions/active.js';
 
 export const SUN = new Vector3(-0.5, 0.36, -0.79).normalize();
-/** Color base del agua (lineal) por profundidad. La penumbra se alarga respecto a la real, como un ojo adaptado. */
-const PALETTE = [[0, 0.012, 0.215, 0.34], [30, 0.006, 0.145, 0.285], [100, 0.002, 0.062, 0.175], [200, 0.0006, 0.021, 0.09], [450, 0.0002, 0.008, 0.05], [750, 0, 0.002, 0.018], [1000, 0, 0.0002, 0.003], [1200, 0, 0, 0]];
 
 function paletteAt(depth, out) {
+  const { palette: stops } = place.water;
   let i = 1;
-  while (i < PALETTE.length - 1 && depth > PALETTE[i][0]) i++;
-  const a = PALETTE[i - 1];
-  const b = PALETTE[i];
+  while (i < stops.length - 1 && depth > stops[i][0]) i++;
+  const a = stops[i - 1];
+  const b = stops[i];
   const t = Math.min(1, Math.max(0, (depth - a[0]) / (b[0] - a[0])));
   return out.setRGB(a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t);
 }

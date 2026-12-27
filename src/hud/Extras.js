@@ -1,9 +1,7 @@
 import { $, fmt } from './dom.js';
 import { sourceList } from './sheets.js';
-import { MISSIONS } from '../interactions/Missions.js';
-import { MILESTONES } from '../scientific-data/milestones.js';
+import { place } from '../expeditions/active.js';
 import { REFERENCE, wallStress } from '../physics/hull.js';
-import { MAX_DEPTH } from '../scientific-data/zones.js';
 import { buildQuiz } from '../interactions/quiz.js';
 
 const CLOSE = '<form method="dialog"><button class="close" aria-label="Cerrar">×</button></form>';
@@ -19,20 +17,20 @@ export class Extras {
 
   missions() {
     const { log } = this.app;
-    $('#missions').innerHTML = `${CLOSE}<div class="in"><h2 id="missions-h" tabindex="-1" autofocus>Misiones</h2><p>${this.app.missions.done} de ${MISSIONS.length} cumplidas. Puedes hacerlas en cualquier orden.</p>
-      <ul class="missions">${MISSIONS.map((m) => { const n = Math.min(m.goal, m.count(log)); const ok = Boolean(log.missions[m.id]) || n >= m.goal; return `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true">${ok ? '✓' : ''}</i><div><b>${m.name}</b><span>${m.text}</span></div><em>${ok ? 'Cumplida' : m.goal > 1 ? `${fmt(n)} de ${fmt(m.goal)}${m.unit ? ` ${m.unit}` : ''}` : 'Pendiente'}</em></li>`; }).join('')}</ul></div>`;
+    $('#missions').innerHTML = `${CLOSE}<div class="in"><h2 id="missions-h" tabindex="-1" autofocus>Misiones</h2><p>${this.app.missions.done} de ${place.missions.length} cumplidas. Puedes hacerlas en cualquier orden.</p>
+      <ul class="missions">${place.missions.map((m) => { const n = Math.min(m.goal, m.count(log)); const ok = Boolean(log.missions[m.id]) || n >= m.goal; return `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true">${ok ? '✓' : ''}</i><div><b>${m.name}</b><span>${m.text}</span></div><em>${ok ? 'Cumplida' : m.goal > 1 ? `${fmt(n)} de ${fmt(m.goal)}${m.unit ? ` ${m.unit}` : ''}` : 'Pendiente'}</em></li>`; }).join('')}</ul></div>`;
   }
 
   scale() {
     const deepest = Math.round(this.app.log.deepest);
     $('#scale').innerHTML = `${CLOSE}<div class="in"><h2 id="scale-h" tabindex="-1" autofocus>Escala de profundidad</h2><p>${deepest > 1 ? `Tu máximo es de ${fmt(deepest)} m.` : 'Todavía no te has sumergido.'} Estas son referencias reales para comparar.</p>
-      <ol class="missions">${MILESTONES.map((m) => `<li class="${deepest >= m.depth ? 'ok' : ''}"><i aria-hidden="true">${deepest >= m.depth ? '✓' : ''}</i><div><b>${m.name}</b><span>${m.text}</span></div><em>${fmt(m.depth)} m</em></li>`).join('')}</ol>
+      <ol class="missions">${place.milestones.map((m) => `<li class="${deepest >= m.depth ? 'ok' : ''}"><i aria-hidden="true">${deepest >= m.depth ? '✓' : ''}</i><div><b>${m.name}</b><span>${m.text}</span></div><em>${fmt(m.depth)} m</em></li>`).join('')}</ol>
       <h3>Por qué viajas en una esfera</h3><p>A igual radio y grosor, la pared de un cilindro soporta el doble de tensión que la de una esfera. Por eso los vehículos de máxima profundidad llevan a la tripulación en una esfera de titanio.</p>
-      <label class="field">Profundidad<input type="range" name="hull" min="0" max="${MAX_DEPTH}" step="5" value="${MAX_DEPTH}"></label><div class="hull" role="status"></div>
+      <label class="field">Profundidad<input type="range" name="hull" min="0" max="${place.maxDepth}" step="5" value="${place.maxDepth}"></label><div class="hull" role="status"></div>
       <p class="note">Tensión media en una pared de titanio de 90 mm, con fórmulas simplificadas. Un casco real se calcula además a pandeo, fatiga y defectos.</p>
-      <h3>El caso del Titan</h3><p>Su casco era un cilindro de fibra de carbono entre dos casquetes de titanio. El 18 de junio de 2023 implosionó camino del Titanic y murieron sus cinco ocupantes. La investigación concluyó que no cumplía la resistencia necesaria y que arrastraba daños de inmersiones anteriores. Un vehículo certificado se ensaya antes a una presión mayor que la de trabajo.</p>
-      <h3>Fuentes</h3>${sourceList([...new Set(MILESTONES.map((m) => m.source)), 'uscg2025', 'ntsb2025', 'caladan', 'tritonSheet', 'alvinTour'])}</div>`;
-    this.#hull(MAX_DEPTH);
+      ${place.scale.more}
+      <h3>Fuentes</h3>${sourceList([...new Set(place.milestones.map((m) => m.source)), ...place.scale.sources, 'caladan', 'tritonSheet', 'alvinTour'])}</div>`;
+    this.#hull(place.maxDepth);
   }
   #hull(depth) {
     const { pressure, sphere, cylinder } = wallStress(depth);
@@ -47,7 +45,7 @@ export class Extras {
     const n = this.list.length;
     if (this.at >= n) {
       if (this.hits >= 8) this.app.log.feat('quiz');
-      $('#quiz').innerHTML = `${CLOSE}<div class="in"><h2 id="quiz-h" tabindex="-1">${this.hits} de ${n}</h2><p>${this.hits >= 8 ? 'Conoces la fosa como un oceanógrafo.' : 'Las respuestas están en las fichas del catálogo y en el modo documental.'}</p><div class="row"><button type="button" class="btn" data-again>Otras preguntas</button><form method="dialog"><button class="btn quiet">Volver a la inmersión</button></form></div></div>`;
+      $('#quiz').innerHTML = `${CLOSE}<div class="in"><h2 id="quiz-h" tabindex="-1">${this.hits} de ${n}</h2><p>${this.hits >= 8 ? place.quizPraise : 'Las respuestas están en las fichas del catálogo y en el modo documental.'}</p><div class="row"><button type="button" class="btn" data-again>Otras preguntas</button><form method="dialog"><button class="btn quiet">Volver a la inmersión</button></form></div></div>`;
       $('#quiz-h').focus();
       return;
     }
@@ -67,7 +65,7 @@ export class Extras {
   photo({ url, subject }) {
     const depth = fmt(this.app.sub.depth).replace(/\D/g, '');
     $('#photo').innerHTML = `${CLOSE}<div class="in"><h2 id="photo-h" tabindex="-1" autofocus>${subject ? subject.common : 'Foto de la expedición'}</h2><img alt="${subject ? `${subject.common} a` : 'Vista a'} ${fmt(this.app.sub.depth)} metros" src="${url}">
-      <p class="note">${EMBEDDED ? 'Para guardarla, haz clic derecho sobre la foto (o mantenla pulsada en el móvil) y elige «Guardar imagen».' : ''}</p><div class="row">${EMBEDDED ? '' : `<a class="btn" href="${url}" download="mariana-${depth}m.jpg">Descargar</a>`}<form method="dialog"><button class="btn quiet">Seguir</button></form></div></div>`;
+      <p class="note">${EMBEDDED ? 'Para guardarla, haz clic derecho sobre la foto (o mantenla pulsada en el móvil) y elige «Guardar imagen».' : ''}</p><div class="row">${EMBEDDED ? '' : `<a class="btn" href="${url}" download="${place.files}-${depth}m.jpg">Descargar</a>`}<form method="dialog"><button class="btn quiet">Seguir</button></form></div></div>`;
   }
 }
 

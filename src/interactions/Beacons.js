@@ -1,5 +1,5 @@
 import { Group, Mesh, OctahedronGeometry, MeshBasicMaterial, TorusGeometry, Vector3 } from 'three';
-import { POIS } from '../scientific-data/pois.js';
+import { place } from '../expeditions/active.js';
 import { seafloorDepth } from '../physics/bathymetry.js';
 
 export const POI_REACH = 26;
@@ -9,7 +9,7 @@ export class Beacons {
   constructor(scene) {
     const core = new OctahedronGeometry(0.34);
     const ring = new TorusGeometry(0.75, 0.018, 6, 48).rotateX(Math.PI / 2);
-    this.list = POIS.map((poi) => {
+    this.list = place.pois.map((poi) => {
       const depth = poi.ground ? seafloorDepth(poi.x, poi.z) : poi.depth;
       const position = new Vector3(poi.x, -depth + (poi.ground ? 2.6 : 0), poi.z);
       const group = new Group();

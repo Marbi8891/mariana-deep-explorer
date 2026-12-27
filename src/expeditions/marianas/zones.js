@@ -1,6 +1,5 @@
 export const MAX_DEPTH = 10935; // m. Greenaway et al. 2021: 10 935 ± 6 m (IC 95 %)
 export const MAX_DEPTH_UNCERTAINTY = 6;
-export const CHALLENGER = { lat: 11.369, lon: 142.587 };
 
 /** Las siete fases. `from`/`to` en metros. La fase 7 se activa por posición, no solo por profundidad. */
 export const ZONES = [
@@ -12,8 +11,3 @@ export const ZONES = [
   { id: 'hadal', phase: 6, name: 'Zona hadal', from: 6000, to: 10850, light: 'Oscuridad', summary: 'Existe casi solo en las fosas de subducción. La placa del Pacífico se dobla y se hunde bajo la de Filipinas.' },
   { id: 'challenger', phase: 7, name: 'Abismo Challenger', from: 10850, to: MAX_DEPTH + 100, light: 'Oscuridad', summary: 'El punto más profundo conocido del océano: 10 935 ± 6 m.' },
 ];
-
-export function zoneAt(depth) {
-  for (let i = ZONES.length - 1; i > 0; i--) if (depth >= ZONES[i].from) return ZONES[i];
-  return ZONES[0];
-}

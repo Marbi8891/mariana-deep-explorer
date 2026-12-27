@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TimeKeeper, WARPS } from '../src/navigation/TimeKeeper.js';
+import { setExpedition } from '../src/expeditions/active.js';
+import marianas from '../src/expeditions/marianas/index.js';
 import { DiveRecorder } from '../src/interactions/DiveRecorder.js';
 
+setExpedition(marianas);
 const water = { position: { x: 0, y: -1000, z: 3200 }, velocity: { x: 0, y: -2.5, z: 0 }, altitude: 4500 };
 const settle = (time, dynamics, meeting) => { let r; for (let i = 0; i < 600; i++) r = time.update(1 / 30, dynamics, -1, meeting); return r; };
 

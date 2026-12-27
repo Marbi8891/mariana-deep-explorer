@@ -1,7 +1,7 @@
 /** Monta la web completa en `site/`: presentación (web/) y simulador (dist/). Uso: `npm run build:site`. */
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { SPECIES } from '../src/scientific-data/species.js';
-import { MAX_DEPTH } from '../src/scientific-data/zones.js';
+import { SPECIES } from '../src/expeditions/marianas/species.js';
+import { MAX_DEPTH } from '../src/expeditions/marianas/zones.js';
 import { CSP } from '../vite.config.js';
 
 const m = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f');

@@ -22,4 +22,3 @@ export const WIKI = {
   hadal: { lang: 'es', title: 'Zona hadal', seen: '2025-04-08', facts: ['Empieza a unos 6 000 m, en las fosas.', 'Debe su nombre a Hades, dios griego del inframundo.', 'Sus vertebrados más comunes son los peces caracol.'] },
   challenger: { lang: 'es', title: 'Abismo Challenger', seen: '2025-04-09', facts: ['Se llama así por el HMS Challenger, que sondeó la fosa en 1875.', 'El robot Nereus bajó en 2009.', 'El sumergible chino Fendouzhe llegó en 2020.'], differs: 'Wikipedia da entre 10 902 y 10 929 m. El simulador usa la medida de 2021: 10 935 ± 6 m.' },
 };
-export const wikiUrl = ({ lang, title }) => `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(' ', '_'))}`;

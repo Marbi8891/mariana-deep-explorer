@@ -1,5 +1,5 @@
 import { InstancedMesh, InstancedBufferAttribute, Matrix4, Quaternion, Vector3, DynamicDrawUsage } from 'three';
-import { SPECIES, BAITED, spawnRange } from '../scientific-data/species.js';
+import { place, spawnRange } from '../expeditions/active.js';
 import { seafloorDepth } from '../physics/bathymetry.js';
 import { MODELS } from './models.js';
 import { creatureMaterial } from './material.js';
@@ -21,6 +21,8 @@ class Population {
     this.species = species;
     this.model = MODELS[species.id];
     this.range = spawnRange(species);
+    // Manera de moverse: por defecto, la del hábitat; una especie puede ajustarla con `motion`
+    this.motion = { pace: species.habitat === 'demersal' ? 0.1 : 0.35, follow: 0.7, wiggle: species.habitat === 'demersal' ? 1.6 : 0, band: [0.5, 3.2], spread: species.habitat === 'demersal' ? 2.6 : Math.min(9, 2.2 + species.length * (species.displayScale ?? 1) * 9), ...species.motion };
     this.scale = species.length * (species.displayScale ?? 1);
     this.clock = clock;
     this.group = group;
@@ -59,7 +61,7 @@ class Population {
       this.place(ctx, this.center, focus);
       this.heading.set(rand(-1, 1), 0, rand(-1, 1)).normalize();
     }
-    const spread = s.habitat === 'demersal' ? 2.6 : Math.min(9, 2.2 + this.scale * 9);
+    const { spread } = this.motion;
     this.members = Array.from({ length: s.count }, (_, i) => {
       const m = { p: new Vector3(), d: new Vector3(rand(-1, 1), 0, rand(-1, 1)).normalize(), goal: new Vector3(), phase: Math.random(), size: rand(0.78, 1.12), off: new Vector3(), timer: rand(0, 6), flee: 0 };
       if (s.count <= 1) m.size = 1;
@@ -89,7 +91,7 @@ class Population {
   }
   clamp(p) {
     const floor = -seafloorDepth(p.x, p.z);
-    if (this.species.habitat === 'demersal') p.y = Math.min(Math.max(p.y, floor + 0.5), floor + 3.2);
+    if (this.species.habitat === 'demersal') p.y = Math.min(Math.max(p.y, floor + this.motion.band[0]), floor + this.motion.band[1]);
     else if (this.species.habitat === 'pelagic') p.y = Math.max(p.y, floor + 1.5 + this.scale * 0.6);
     p.y = Math.min(-this.range[0], Math.max(-this.range[1], p.y));
   }
@@ -107,8 +109,7 @@ class Population {
     if (this.bait && s.school) this.center.lerp(w.copy(this.bait).setY(this.bait.y + 0.3), Math.min(1, dt * 0.5));
     if (s.school) {
       this.heading.applyAxisAngle(UP, Math.sin(this.clock.value * 0.21 + scale * 9) * 0.35 * dt);
-      const pace = s.habitat === 'demersal' ? 0.1 : s.id === 'decapterus' ? 1.5 : 0.35;
-      this.center.addScaledVector(this.heading, pace * dt);
+      this.center.addScaledVector(this.heading, this.motion.pace * dt);
       v.copy(this.center).sub(ctx.position);
       const d = v.length();
       if (d < 7 && d > 0.01) this.center.addScaledVector(v, (dt * 2.4) / d); // esquivan el casco
@@ -142,10 +143,9 @@ class Population {
       v.copy(m.off).applyAxisAngle(UP, Math.sin(t * 0.3 + m.phase * 2) * 0.3);
       v.y += Math.sin(t * 0.9 + m.phase * 20) * 0.35;
       v.add(this.center).sub(m.p);
-      const follow = s.id === 'decapterus' ? 1.1 : 0.7;
-      m.p.addScaledVector(v, Math.min(1, dt * follow));
+      m.p.addScaledVector(v, Math.min(1, dt * this.motion.follow));
       w.copy(this.heading).addScaledVector(v, 0.35).setY(v.y * 0.25);
-      if (s.habitat === 'demersal') { w.applyAxisAngle(UP, Math.sin(t * 0.8 + m.phase * 30) * 1.6); }
+      if (this.motion.wiggle) w.applyAxisAngle(UP, Math.sin(t * 0.8 + m.phase * 30) * this.motion.wiggle);
       m.d.lerp(w.normalize(), Math.min(1, dt * 2.5)).normalize();
       if (s.habitat === 'demersal') m.p.y = Math.max(m.p.y, -seafloorDepth(m.p.x, m.p.z) + 0.08);
       return;
@@ -175,7 +175,7 @@ class Population {
       const { x, z } = m.p;
       Y.set(seafloorDepth(x + e, z) - seafloorDepth(x - e, z), 2 * e, seafloorDepth(x, z + e) - seafloorDepth(x, z - e)).normalize();
     } else Y.copy(UP);
-    if (gait === 'jelly') { Z.set(Math.sin(m.phase * 40) * 0.35, 1, Math.cos(m.phase * 40) * 0.35).normalize(); Y.set(1, 0, 0); } else if (this.species.id === 'magnapinna') { Z.copy(m.d).setY(1.6).normalize(); Y.set(0, 0, 1); } else Z.copy(m.d);
+    if (gait === 'jelly') { Z.set(Math.sin(m.phase * 40) * 0.35, 1, Math.cos(m.phase * 40) * 0.35).normalize(); Y.set(1, 0, 0); } else if (this.model.hangs) { Z.copy(m.d).setY(1.6).normalize(); Y.set(0, 0, 1); } else Z.copy(m.d);
     X.crossVectors(Y, Z).normalize();
     if (this.species.habitat === 'benthic') Z.crossVectors(X, Y); else Y.crossVectors(Z, X);
     Q.setFromRotationMatrix(M.makeBasis(X, Y, Z));
@@ -195,7 +195,7 @@ export class Fauna {
   constructor(scene) {
     this.clock = { value: 0 };
     this.scene = scene;
-    this.populations = SPECIES.map((s) => new Population(s, this.clock, scene));
+    this.populations = place.species.map((s) => new Population(s, this.clock, scene));
     this.byId = Object.fromEntries(this.populations.map((p) => [p.species.id, p]));
     this.hiDistance = 20;
     this.known = () => false;
@@ -210,7 +210,7 @@ export class Fauna {
       p.cooldown -= dt;
       const [a, b] = p.range;
       const { habitat } = p.species;
-      const suits = depth > a - 12 && depth < b + 40 && (habitat === 'pelagic' ? altitude > 6 || p.species.id === 'crossota' : altitude < 45);
+      const suits = depth > a - 12 && depth < b + 40 && (habitat === 'pelagic' ? altitude > 6 || p.species.nearFloor : altitude < 45);
       if (p.active) {
         p.update(dt, ctx, this.hiDistance);
         if (p.nearest > 62 + p.scale * 2 || (!suits && p.nearest > 40)) { p.retire(); p.cooldown = rand(1, 4); }
@@ -226,7 +226,7 @@ export class Fauna {
   summon(id, ctx, at) { const p = this.byId[id]; p.retire(); p.spawn(ctx, at); }
   /** Trae a la especie estudiada con cebo que corresponda a esta profundidad. */
   lure(point, ctx) {
-    const p = this.populations.find((q) => BAITED.includes(q.species.id) && ctx.depth >= q.range[0] && ctx.depth <= q.range[1] && (q.species.habitat === 'pelagic' || ctx.altitude < 45));
+    const p = this.populations.find((q) => q.species.bait && ctx.depth >= q.range[0] && ctx.depth <= q.range[1] && (q.species.habitat === 'pelagic' || ctx.altitude < 45));
     if (!p) return null;
     p.retire();
     p.spawn(ctx, w.copy(point).addScaledVector(ctx.forward, 3 + p.scale).clone());

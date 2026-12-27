@@ -1,12 +1,13 @@
-import { BufferGeometry, BufferAttribute, Mesh, MeshStandardMaterial, Group, InstancedMesh, IcosahedronGeometry, Matrix4, Quaternion, Vector3, Vector4, Sphere } from 'three';
-import { seafloorDepth } from '../physics/bathymetry.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BufferGeometry, BufferAttribute, Mesh, MeshStandardMaterial, Group, InstancedMesh, Matrix4, Quaternion, Vector3, Vector4, Sphere } from 'three';
+import { place } from '../expeditions/active.js';
+import { PROPS, lump } from './props.js';
 import { hash2, noise2 } from '../physics/noise.js';
 import { rockTexture } from '../assets/textures.js';
 import { SIZE, borderRing, computeChunk } from './terrain.js';
 import TerrainWorker from './terrain.worker.js?worker&inline';
 
 const LODS = [{ cells: 40, within: 62 }, { cells: 14, within: 118 }, { cells: 6, within: Infinity }];
+const ground = (x, z) => place.relief.ground(x, z);
 const VERTICAL_REACH = 300;
 const IN_FLIGHT = 3; // bloques pedidos a la vez al worker
 
@@ -24,6 +25,8 @@ function buildIndex(n) {
 export function terrainMaterial(sonar, texture) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
   m.defines ??= {};
+  const { sediment, rock, stain } = place.seabed;
+  const vec = (c) => `vec3(${c.map((n) => n.toFixed(4))})`;
   m.onBeforeCompile = (s) => {
     s.uniforms.uRock = { value: texture };
     s.uniforms.uSonar = sonar.origin;
@@ -62,9 +65,9 @@ export function terrainMaterial(sonar, texture) {
         #endif
         float relief = big.r * 0.45 + mid.r * 0.35 + fine.r * 0.2;
         float flatness = smoothstep(0.5, 0.86, normalize(vWN).y + (relief - 0.5) * 0.5);
-        vec3 sediment = mix(vec3(0.3, 0.24, 0.175), vec3(0.54, 0.45, 0.33), relief);
-        vec3 rock = mix(vec3(0.035, 0.04, 0.045), vec3(0.2, 0.175, 0.15), relief * relief * 1.5);
-        rock = mix(rock, vec3(0.27, 0.16, 0.09), smoothstep(0.6, 0.85, big.g) * 0.4);
+        vec3 sediment = mix(${vec(sediment[0])}, ${vec(sediment[1])}, relief);
+        vec3 rock = mix(${vec(rock[0])}, ${vec(rock[1])}, relief * relief * 1.5);
+        rock = mix(rock, ${vec(stain)}, smoothstep(0.6, 0.85, big.g) * 0.4);
         diffuseColor.rgb *= mix(rock, sediment, flatness) * (0.72 + 0.56 * fine.r);`)
       .replace('#include <normal_fragment_maps>', `
         vec3 wn2 = normalize(normalize(vWN) + slopeSum * mix(2.3, 0.75, flatness));
@@ -132,7 +135,7 @@ export class Seafloor {
     else if (!this.worker) { if (this.queue.length) this.#build(this.queue.shift()); } else while (this.queue.length && this.pending.size < IN_FLIGHT) {
       const job = this.queue.shift();
       this.pending.set(++this.ticket, job);
-      this.worker.postMessage({ id: this.ticket, i: job.i, j: job.j, cells: LODS[job.lod].cells });
+      this.worker.postMessage({ id: this.ticket, i: job.i, j: job.j, cells: LODS[job.lod].cells, place: place.id });
     }
     if (this.lastScatter.distanceToSquared(position) > 25) { this.lastScatter.copy(position); this.#scatter(position); }
   }
@@ -149,7 +152,7 @@ export class Seafloor {
       const cz = (cj + j + 0.5) * SIZE;
       const dist = Math.hypot(cx - p.x, cz - p.z);
       if (dist > this.radius) continue;
-      if (Math.abs(-seafloorDepth(cx, cz) - p.y) > VERTICAL_REACH) continue;
+      if (Math.abs(-ground(cx, cz) - p.y) > VERTICAL_REACH) continue;
       wanted.set(`${ci + i},${cj + j}`, { i: ci + i, j: cj + j, dist, lod: LODS.findIndex((l) => dist < l.within) });
     }
     this.wanted = wanted;
@@ -174,7 +177,7 @@ export class Seafloor {
     return new Mesh(g, this.material);
   }
 
-  #build(job) { this.#place(job, computeChunk(job.i, job.j, LODS[job.lod].cells)); }
+  #build(job) { this.#place(job, computeChunk(job.i, job.j, LODS[job.lod].cells, place.relief.ground)); }
 
   #place({ key, i, j, lod }, { position, normal, y0, lo, hi }) {
     const old = this.chunks.get(key);
@@ -193,55 +196,38 @@ export class Seafloor {
   }
 
   #createScatter() {
-    const lump = (detail, amount, seed) => {
-      let g = new IcosahedronGeometry(1, detail);
-      g.deleteAttribute('uv'); g.deleteAttribute('normal');
-      g = mergeVertices(g, 1e-3); // con vértices compartidos las normales salen suaves
-      const p = g.attributes.position;
-      const v = new Vector3();
-      for (let i = 0; i < p.count; i++) {
-        v.fromBufferAttribute(p, i);
-        v.multiplyScalar(1 + amount * noise2(v.x * 1.7 + seed, v.y * 1.7 + v.z * 2.3) + amount * 0.5 * noise2(v.z * 4 + seed, v.x * 4 - v.y * 3));
-        p.setXYZ(i, v.x, v.y, v.z);
-      }
-      g.computeVertexNormals();
-      return g;
-    };
-    const rock = this.material;
-    const nodule = new MeshStandardMaterial({ color: 0x191512, roughness: 0.62 });
-    const xeno = new MeshStandardMaterial({ color: 0xb7a88a, roughness: 1 });
     const make = (geometry, material, count) => {
       const m = new InstancedMesh(geometry, material, count);
       m.count = 0; m.frustumCulled = false;
       this.group.add(m);
       return m;
     };
-    this.rocks = make(lump(3, 0.42, 3), rock, 700);
+    this.rocks = make(lump(3, 0.42, 3), this.material, 700);
     this.rocks.castShadow = true;
-    this.nodules = make(lump(1, 0.25, 9), nodule, 1400);
-    this.xeno = make(lump(3, 0.95, 21), xeno, 260);
+    this.props = { rocks: this.rocks };
+    for (const name of place.props) { const p = PROPS[name]; this.props[name] = make(p.geometry(), p.material(), p.max); }
     this.lastScatter = new Vector3(Infinity, 0, 0);
   }
 
-  /** Rocas, nódulos y xenofióforos colocados por celda: siempre los mismos en cada sitio. */
+  /** Rocas y objetos propios del lugar colocados por celda: siempre los mismos en cada sitio. */
   #scatter(p) {
     const C = 5;
     const R = this.scatterRadius;
     const r = Math.ceil(R / C);
     const ci = Math.floor(p.x / C);
     const cj = Math.floor(p.z / C);
-    const sets = { rocks: 0, nodules: 0, xeno: 0 };
+    const sets = Object.fromEntries(Object.keys(this.props).map((name) => [name, 0]));
     const M = new Matrix4();
     const Q = new Quaternion();
     const E = new Vector3();
     const S = new Vector3();
     const put = (name, x, y, z, s, flat, h) => {
-      const mesh = this[name];
+      const mesh = this.props[name];
       if (sets[name] >= mesh.instanceMatrix.count) return;
       Q.setFromAxisAngle(E.set(h - 0.5, 1, 0.5 - h).normalize(), h * 40);
       mesh.setMatrixAt(sets[name]++, M.compose(E.set(x, y, z), Q, S.set(s, s * flat, s * (0.7 + h * 0.6))));
     };
-    if (Math.abs(-seafloorDepth(p.x, p.z) - p.y) < 160) {
+    if (Math.abs(-ground(p.x, p.z) - p.y) < 160) {
       for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
         const a = ci + i;
         const b = cj + j;
@@ -251,16 +237,15 @@ export class Seafloor {
           const h2 = hash2(a * 3 + k * 71 + 5, b * 11 - k * 37);
           const x = (a + h) * C;
           const z = (b + h2) * C;
-          const d = seafloorDepth(x, z);
-          const steep = Math.abs(d - seafloorDepth(x, z + 3)) / 3;
+          const d = ground(x, z);
+          const steep = Math.abs(d - ground(x, z + 3)) / 3;
           const pick = hash2(a - k * 19, b + k * 23);
           if (steep > 0.35 && k < 3) { if (pick < 0.62) put('rocks', x, -d, z, 0.18 + h2 ** 5 * 2.1, 0.75, h); }
           else if (k === 0 && pick < 0.07) put('rocks', x, -d - 0.05, z, 0.2 + h2 * 0.6, 0.6, h);
-          if (z > 2850 && d > 5300 && steep < 0.35 && noise2(x * 0.02, z * 0.02) > -0.25) put('nodules', x, -d, z, 0.05 + 0.07 * h2, 0.7, h);
-          if (d > 10780 && k < 2 && pick < 0.5) put('xeno', x, -d + 0.02, z, 0.09 + 0.12 * h2, 0.6, h);
+          place.dress((name, size, sunk, flat, turn = h) => put(name, x, -d - sunk, z, size, flat, turn), { x, z, d, steep, k, h, h2, pick, patch: noise2(x * 0.02, z * 0.02) });
         }
       }
     }
-    for (const name of Object.keys(sets)) { this[name].count = sets[name]; this[name].instanceMatrix.needsUpdate = true; }
+    for (const name of Object.keys(sets)) { this.props[name].count = sets[name]; this.props[name].instanceMatrix.needsUpdate = true; }
   }
 }

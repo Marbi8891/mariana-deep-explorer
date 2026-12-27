@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { depthFromPressure, pressureAtDepth, absoluteAtm, ruleOfThumbAtm, temperatureAt, soundSpeed, densityAt, lightFraction } from '../src/physics/seawater.js';
-import { seafloorDepth, toGeographic, START, BOUNDS } from '../src/physics/bathymetry.js';
+import { setExpedition } from '../src/expeditions/active.js';
+import marianas from '../src/expeditions/marianas/index.js';
+import { seafloorDepth, toGeographic } from '../src/physics/bathymetry.js';
 import { SubDynamics, LIMITS, HULL_CLEARANCE } from '../src/physics/SubDynamics.js';
-import { MAX_DEPTH } from '../src/scientific-data/zones.js';
+
+setExpedition(marianas);
+const { maxDepth: MAX_DEPTH, relief: { start: START, bounds: BOUNDS } } = marianas;
 
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} ≉ ${b} (±${tol})`);
 

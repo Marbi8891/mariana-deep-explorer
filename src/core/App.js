@@ -24,10 +24,10 @@ import { Narrator } from '../audio/Narrator.js';
 import { Wiki } from '../hud/Wiki.js';
 import { Coach } from '../hud/Coach.js';
 import { SpeciesIntro } from '../hud/SpeciesIntro.js';
-import { zoneAt } from '../scientific-data/zones.js';
-import { SPECIES_BY_ID } from '../scientific-data/species.js';
+import { place, speciesById, zoneAt } from '../expeditions/active.js';
+import { EXPEDITIONS, linkTo } from '../expeditions/index.js';
 import { absoluteAtm, temperatureAt } from '../physics/seawater.js';
-import { START, seafloorDepth, toGeographic } from '../physics/bathymetry.js';
+import { seafloorDepth, toGeographic } from '../physics/bathymetry.js';
 import { FLOAT_DEPTH } from '../physics/SubDynamics.js';
 
 const SETTINGS = 'mariana-deep-explorer:settings';
@@ -87,11 +87,26 @@ export class App {
     if (!document.fullscreenEnabled) full.forEach((b) => b.remove()); // p. ej. Safari en iPhone
     document.addEventListener('fullscreenchange', () => full.forEach((b) => b.setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)))));
     $('[data-action=tour-voice]').setAttribute('aria-pressed', String(this.narrator.voice !== 'none'));
+    this.#presentPlace();
     this.showTitle();
   }
   get warp() { return this.time.warp; }
   get track() { return this.recorder.track; }
   get playing() { return this.state === 'playing'; }
+
+  /** Textos de la portada y enlaces a las demás expediciones. */
+  #presentPlace() {
+    document.title = place.title;
+    $('#title h1').textContent = place.title;
+    $('#title .lead').textContent = place.lead;
+    $('[data-mode=documentary] span').textContent = `Recorrido narrado de ${place.tour.length} paradas. Unos ${place.tourMinutes} minutos.`;
+    $('#places').replaceChildren(...EXPEDITIONS.map(({ id, name, detail }) => {
+      const a = Object.assign(document.createElement('a'), { href: linkTo(id, location.search) });
+      if (id === place.id) a.setAttribute('aria-current', 'page');
+      a.append(Object.assign(document.createElement('b'), { textContent: name }), Object.assign(document.createElement('span'), { textContent: detail }));
+      return a;
+    }));
+  }
 
   #loadSettings() {
     let s = {};
@@ -129,11 +144,12 @@ export class App {
     this.wiki.reset();
     this.narrator.stop();
     this.input.setEnabled(false);
-    this.placeAt(START.x, -FLOAT_DEPTH, START.z);
+    const { x, z } = place.relief.start;
+    this.placeAt(x, -FLOAT_DEPTH, z);
     const rig = this.cameraRig;
     this.#offerResume();
     rig.setMode('orbit');
-    Object.assign(rig, { orbit: 0.92, orbitRadius: innerWidth > 760 ? 13 : 17, orbitHeight: 1.9, blend: 1, shift: innerWidth > 760 ? 4.2 : 0, shiftY: innerWidth > 760 ? 0 : 4.2 });
+    Object.assign(rig, { orbit: place.view.orbit, orbitRadius: innerWidth > 760 ? 13 : 17, orbitHeight: 1.9, blend: 1, shift: innerWidth > 760 ? 4.2 : 0, shiftY: innerWidth > 760 ? 0 : 4.2 });
   }
 
   setNight(on) {
@@ -172,7 +188,7 @@ export class App {
     document.documentElement.dataset.state = 'boarding';
     this.audio.unlock();
     rig.shift = rig.shiftY = 0;
-    rig.yaw = 0;
+    rig.yaw = this.sub.yaw;
     rig.pitch = -0.04;
     this.sub.dynamics.expeditionTime = 0;
     const enter = () => { hatch.open = 0; this.audio.hatch(); this.#launch(); };
@@ -200,6 +216,7 @@ export class App {
     this.intro.reset();
     this.sub.dynamics.expeditionTime = dive?.time ?? 0;
     this.recorder.begin(dive);
+    if (!dive) this.cameraRig.yaw = this.sub.yaw = place.relief.start.yaw;
     if (dive) { this.placeAt(dive.x, dive.y, dive.z); this.cameraRig.yaw = this.sub.yaw = dive.yaw; this.zone = zoneAt(dive.depth); this.hud.setZone(this.zone, false); this.hud.maxDepth = dive.depth; }
     document.documentElement.dataset.state = 'playing';
     $('#hud').hidden = false;
@@ -210,7 +227,7 @@ export class App {
     this.cameraRig.blend = 1;
     if (mode === 'documentary') { this.tour.start(); return; }
     this.hud.caption(null);
-    this.course = this.beacons.get('challenger');
+    this.course = this.beacons.get(place.goal.poi);
     this.guided = false;
     Object.assign(this.cameraRig, { orbitRadius: 12, orbitHeight: 2.4 });
     const touch = document.documentElement.classList.contains('touch');
@@ -283,7 +300,7 @@ export class App {
   toggleAutopilot() {
     if (this.tour.active) return;
     if (this.autopilot.active) { this.stopAutopilot('Piloto automático desconectado', 'Los mandos son tuyos.'); return; }
-    if (!this.course && !this.finished) this.course = this.beacons.get('challenger');
+    if (!this.course && !this.finished) this.course = this.beacons.get(place.goal.poi);
     if (!this.course) { this.pause('map'); return; }
     this.autopilot.start({ name: this.course.poi.name, position: this.course.position });
     this.setWarpIndex(WARPS.length - 1);
@@ -314,7 +331,7 @@ export class App {
     if (bait.active) { this.hud.toast('Ya hay cebo en el agua', '', { hold: 1.5 }); return; }
     const guest = bait.drop(this.context, this.fauna, (x, z) => -seafloorDepth(x, z));
     this.audio.sample();
-    if (!guest) { this.hud.toast('Cebo en el agua', 'Aquí no acude nadie. Prueba entre 600 y 1\u202f000 m, o cerca del fondo de la fosa.', { hold: 4 }); return; }
+    if (!guest) { this.hud.toast('Cebo en el agua', place.baitHint, { hold: 4 }); return; }
     this.log.feat('bait');
     this.setWarpIndex(0);
     this.hud.toast('Algo se acerca al cebo', 'Mantén la posición y mira al frente.', { hold: 3 });
@@ -345,7 +362,7 @@ export class App {
   takeControl() {
     if (!this.tour.active) return;
     this.tour.stop();
-    if (!this.finished) this.course = this.beacons.get('challenger');
+    if (!this.finished) this.course = this.beacons.get(place.goal.poi);
     this.mode = 'explore';
     this.hud.caption(null);
     this.cameraRig.setMode('chase');
@@ -390,13 +407,13 @@ export class App {
     this.audio.found();
     this.assisting = null;
     if (this.tour.active) { this.intro.show(species); return; }
-    if (this.night && species.id === 'ceratoscopelus' && this.sub.depth < 250) this.log.feat('night');
+    if (this.night && species.night && this.sub.depth < 250 && species.night[1] <= 250) this.log.feat('night');
     if (isNew) this.hud.toast(species.common, species.scientific, { hold: 2.4 });
     this.intro.dismiss(species);
     this.dialogs.speciesCard(species);
   }
   /** En el documental las especies presentadas quedan catalogadas. */
-  autoIdentify(id) { gsap.delayedCall(2.2, () => { if (this.tour.active && this.tour.step.meet === id) this.identify(SPECIES_BY_ID[id]); }); }
+  autoIdentify(id) { gsap.delayedCall(2.2, () => { if (this.tour.active && this.tour.step.meet === id) this.identify(speciesById(id)); }); }
 
   setCourse(id) { const b = this.beacons.get(id); this.course = this.course === b ? null : b; if (!this.course) this.stopAutopilot(); }
 
@@ -440,15 +457,15 @@ export class App {
     if (this.finished || this.perf.running) return; // la medición de rendimiento también pasa por el fondo
     this.finished = true;
     this.stopAutopilot();
-    if (this.course?.poi.id === 'challenger') this.course = null;
+    if (this.course?.poi.id === place.goal.poi) this.course = null;
     this.log.completed = { time: Math.round(this.sub.dynamics.expeditionTime) };
-    this.log.visit('challenger');
+    this.log.visit(place.goal.poi);
     this.audio.found();
     if (this.tour.active) return; // el documental deja terminar la narración; se abre al acabar
     this.cameraRig.orbitRadius = 11; this.cameraRig.orbitHeight = 2.6;
     this.cameraRig.setMode('orbit');
-    this.hud.toast('Abismo Challenger', 'Contacto con el fondo.', { hold: 4 });
-    gsap.delayedCall(6, () => { if (this.playing && !this.autopilot.active && this.sub.depth > 10900) { this.cameraRig.setMode('chase'); this.pause('finish'); } });
+    this.hud.toast(this.beacons.get(place.goal.poi).poi.name, 'Contacto con el fondo.', { hold: 4 });
+    gsap.delayedCall(6, () => { if (this.playing && !this.autopilot.active && this.sub.depth > place.goal.leave) { this.cameraRig.setMode('chase'); this.pause('finish'); } });
   }
   tourEnded() { this.takeControl(); this.pause('finish'); }
 
@@ -501,19 +518,22 @@ export class App {
     this.stopAutopilot(name, name === 'Superficie' ? 'Estás de vuelta. El buque te espera.' : 'Has llegado. Acércate a la baliza para investigarla.');
   }
 
-  /** Quien solo desciende acaba en la llanura, a 3 km de la fosa: hay que decírselo. */
-  #pointToTrench(altitude, p) {
-    if (this.guided || this.finished || this.autopilot.active || altitude > 45 || p.z < 2500) return;
+  /** Quien solo desciende acaba lejos de la meta: hay que decírselo. */
+  #pointToGoal(altitude, p) {
+    if (this.guided || this.finished || this.autopilot.active || !place.guide.when({ altitude, depth: -p.y, x: p.x, z: p.z })) return;
     this.guided = true;
-    this.course ??= this.beacons.get('challenger');
-    this.hud.toast('La fosa está al norte', `Has llegado a la llanura abisal. Faltan ${fmt(Math.hypot(p.x, p.z) / 1000, 1)} km. El piloto automático te lleva; si pilotas tú, sube unos 10 m y sigue el marcador naranja a ×20.`, { hold: 9 });
+    this.course ??= this.beacons.get(place.goal.poi);
+    const { x, z } = this.beacons.get(place.goal.poi).position;
+    this.hud.toast(place.guide.title, place.guide.text(fmt(Math.hypot(p.x - x, p.z - z) / 1000, 1)), { hold: 9 });
   }
 
   #events(dt) {
     const { sub, scanner, engine } = this;
     const { depth, altitude, position: p } = sub.dynamics;
     let zone = zoneAt(depth);
-    if (zone.id === 'challenger' && Math.hypot(p.x, p.z) > 260) zone = zoneAt(10000);
+    const { goal } = place;
+    const away = Math.hypot(p.x - this.beacons.get(goal.poi).position.x, p.z - this.beacons.get(goal.poi).position.z);
+    if (zone.id === goal.zone && away > goal.zoneRadius) zone = place.zones.at(-2); // la última zona es un sitio, no solo una cota
     if (zone !== this.zone) {
       const announce = this.zone && zone.phase > this.zone.phase && !this.tour.active;
       this.hud.setZone(zone, announce);
@@ -522,8 +542,8 @@ export class App {
     }
     if (!this.tour.active && altitude < 14 && sub.dynamics.velocity.y < -1.2 && !this.warned) { this.warned = true; this.audio.alarm(); this.hud.toast('Fondo cercano', '', { warn: true, hold: 1.2 }); }
     if (altitude > 40) this.warned = false;
-    if (!this.tour.active) this.#pointToTrench(altitude, p);
-    if (depth > 10915 && altitude < 7 && Math.hypot(p.x, p.z) < 130) this.complete();
+    if (!this.tour.active) this.#pointToGoal(altitude, p);
+    if (depth > goal.depth && altitude < 7 && away < goal.radius) this.complete();
 
     this.target = this.tour.active ? null : this.fauna.target(engine.camera.position, this.context.forward);
     const known = this.target && this.log.discoveries[this.target.species.id];

@@ -12,9 +12,9 @@ import { Submarine } from '../submarine/Submarine.js';
 import { Fauna } from '../creatures/Fauna.js';
 import { Beacons } from '../interactions/Beacons.js';
 import { waveHeight } from '../ocean/waves.js';
-import { START } from '../physics/bathymetry.js';
+import { place } from '../expeditions/active.js';
 
-/** Reúne todo lo que se ve. Las siete fases son un continuo: cada elemento se activa según la profundidad. */
+/** Reúne todo lo que se ve. Las fases son un continuo: cada elemento se activa según la profundidad. */
 export class ExpeditionScene {
   constructor(engine) {
     this.engine = engine;
@@ -28,8 +28,8 @@ export class ExpeditionScene {
     this.surface = new Surface(scene, this.water);
     this.shafts = new LightShafts(scene, this.water);
     this.seafloor = new Seafloor(scene);
-    this.ship = new SupportShip(scene, START.x - 50, START.z - 103);
-    this.sub = new Submarine(scene, START);
+    this.ship = new SupportShip(scene, place.ship.x, place.ship.z);
+    this.sub = new Submarine(scene, place.relief.start);
     this.particles = new Particles(scene, this.sub.lamps);
     this.fauna = new Fauna(scene);
     this.beacons = new Beacons(scene);

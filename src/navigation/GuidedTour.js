@@ -1,5 +1,5 @@
 import { MathUtils, Vector3 } from 'three';
-import { TOUR } from './tourScript.js';
+import { place } from '../expeditions/active.js';
 import { seafloorDepth } from '../physics/bathymetry.js';
 
 const CRUISE = 2.2; // m/s: el reloj se acelera lo justo para que el casco nunca vaya más deprisa que esto
@@ -15,17 +15,17 @@ export class GuidedTour {
     this.paused = false;
   }
   get active() { return this.index >= 0; }
-  get step() { return TOUR[this.index]; }
+  get step() { return place.tour[this.index]; }
 
   start(i = 0) { this.app.cameraRig.raise = 4.6; this.#enter(i); }
   stop() { this.index = -1; this.app.cameraRig.raise = 0; this.app.cameraRig.focus = null; this.app.sub.lamps.dim = 1; this.app.narrator.stop(); }
-  next() { if (this.index < TOUR.length - 1) this.#enter(this.index + 1); }
+  next() { if (this.index < place.tour.length - 1) this.#enter(this.index + 1); }
   previous() { if (this.index > 0) this.#enter(this.index - 1); }
 
   #enter(i) {
     const { app } = this;
     this.index = i;
-    const s = TOUR[i];
+    const s = place.tour[i];
     const p = app.sub.dynamics.position;
     this.from.set(p.x, p.y, p.z);
     this.to.set(s.x, s.depth != null ? -s.depth : -seafloorDepth(s.x, s.z) + s.alt, s.z);
@@ -41,7 +41,7 @@ export class GuidedTour {
     app.cameraRig.focus = null;
     app.cameraRig.setMode('chase');
     if (s.cam === 'cabin') { app.cameraRig.setMode('cabin'); app.cameraRig.blend = 1; }
-    app.hud.caption({ index: i, total: TOUR.length, title: s.title, text: s.text });
+    app.hud.caption({ index: i, total: place.tour.length, title: s.title, text: s.text });
     app.narrator.say(`tour-${i + 1}`);
   }
 

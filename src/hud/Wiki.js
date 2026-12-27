@@ -1,6 +1,5 @@
 import { $ } from './dom.js';
-import { WIKI, wikiUrl } from '../scientific-data/wikipedia.js';
-import { SPECIES_BY_ID } from '../scientific-data/species.js';
+import { place, speciesById } from '../expeditions/active.js';
 import { fetchArticle, LIVE_POSSIBLE } from './wikiLive.js';
 
 const OPEN_FOR = 16; // s desplegado al cambiar de tema
@@ -10,12 +9,14 @@ const date = (iso) => new Date(iso).toLocaleDateString('es-ES', { month: 'long',
 const make = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
 const link = (href, text) => make('a', { href, textContent: text, target: '_blank', rel: 'noopener' });
 
+export const wikiUrl = ({ lang, title }) => `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replaceAll(' ', '_'))}`;
+
 /** Las miniaturas llegan desde upload.wikimedia.org o thumb.wikimedia.org. */
 export const isWikimedia = (src) => /^https:\/\/[a-z]+\.wikimedia\.org\//.test(src ?? '');
 
 /** Contenido de Wikipedia para una especie o zona. Todo entra como texto: nada de la respuesta se interpreta como HTML. */
 export function wikiContent(id, article) {
-  const entry = WIKI[id];
+  const entry = place.wiki[id];
   const box = make('div', { className: 'wiki' });
   if (article) {
     if (isWikimedia(article.image)) box.append(make('img', { src: article.image, alt: '', loading: 'lazy' }));
@@ -45,7 +46,7 @@ export class Wiki {
   /** Rellena una ficha (`[data-wiki]`) y la mejora si llega la versión en directo. */
   fill(slot, id) {
     slot.replaceChildren(wikiContent(id));
-    if (this.live) fetchArticle(WIKI[id]).then((a) => { if (a && slot.isConnected) slot.replaceChildren(wikiContent(id, a)); });
+    if (this.live) fetchArticle(place.wiki[id]).then((a) => { if (a && slot.isConnected) slot.replaceChildren(wikiContent(id, a)); });
   }
 
   #subject() {
@@ -59,7 +60,7 @@ export class Wiki {
     if (!this.app.wikiOn) { this.root.hidden = true; return; }
     const subject = this.#subject();
     // Un animal que se aleja no borra enseguida lo que se está leyendo
-    this.lost = subject !== this.id && SPECIES_BY_ID[this.id] && !SPECIES_BY_ID[subject] ? this.lost + dt : 0;
+    this.lost = subject !== this.id && speciesById(this.id) && !speciesById(subject) ? this.lost + dt : 0;
     if (subject !== this.next) { this.next = subject; this.held = 0; }
     this.held += dt;
     if (subject && subject !== this.id && this.held > SETTLE && (!this.lost || this.lost > LINGER)) this.#show(subject);
@@ -68,7 +69,7 @@ export class Wiki {
 
   #show(id) {
     this.id = id;
-    const name = SPECIES_BY_ID[id]?.common ?? this.app.zone.name;
+    const name = speciesById(id)?.common ?? this.app.zone.name;
     this.toggle.querySelector('span').textContent = name;
     this.fill(this.root.querySelector('.body'), id);
     this.root.hidden = false;

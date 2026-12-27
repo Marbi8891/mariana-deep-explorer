@@ -1,5 +1,4 @@
 /** Cálculo de un bloque de relieve. Sin Three.js: lo usan el Web Worker y, como respaldo, el hilo principal. */
-import { seafloorDepth } from '../physics/bathymetry.js';
 
 export const SIZE = 40; // m por bloque
 
@@ -14,13 +13,14 @@ export function borderRing(n) {
   return ring;
 }
 
-export function computeChunk(i, j, n) {
+/** @param {(x:number,z:number)=>number} ground profundidad del suelo */
+export function computeChunk(i, j, n, ground) {
   const step = SIZE / n;
   const s = n + 3; // una fila extra por lado para las normales
   const H = new Float32Array(s * s);
   const ox = i * SIZE;
   const oz = j * SIZE;
-  for (let b = 0; b < s; b++) for (let a = 0; a < s; a++) H[b * s + a] = -seafloorDepth(ox + (a - 1) * step, oz + (b - 1) * step);
+  for (let b = 0; b < s; b++) for (let a = 0; a < s; a++) H[b * s + a] = -ground(ox + (a - 1) * step, oz + (b - 1) * step);
   const y0 = H[(s >> 1) * s + (s >> 1)];
   const ring = borderRing(n);
   const count = (n + 1) ** 2 + ring.length;

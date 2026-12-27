@@ -1,30 +1,20 @@
 import { $, fmt } from './dom.js';
-import { SPECIES } from '../scientific-data/species.js';
-import { MAX_DEPTH, zoneAt } from '../scientific-data/zones.js';
+import { place, zoneAt } from '../expeditions/active.js';
 import { PROVENANCE } from '../scientific-data/provenance.js';
 import { seafloorDepth } from '../physics/bathymetry.js';
-import { absoluteBar, absoluteAtm, ruleOfThumbAtm, temperatureAt, salinityAt, soundSpeed, densityAt, lightFraction, TEMPERATURE_ANCHORS } from '../physics/seawater.js';
+import { absoluteBar, absoluteAtm, ruleOfThumbAtm, temperatureAt, salinityAt, soundSpeed, densityAt, lightFraction } from '../physics/seawater.js';
 
 const VARS = {
-  t: { label: 'Temp.', unit: '°C', f: temperatureAt, min: 0, max: 30, ticks: [0, 10, 20, 30] },
-  p: { label: 'Presión', unit: 'atm', f: absoluteAtm, min: 0, max: 1150, ticks: [0, 500, 1000] },
-  c: { label: 'Sonido', unit: 'm/s', f: soundSpeed, min: 1470, max: 1670, ticks: [1500, 1550, 1600, 1650] },
-  r: { label: 'Densidad', unit: 'kg/m³', f: densityAt, min: 1020, max: 1080, ticks: [1020, 1050, 1080] },
+  t: { label: 'Temp.', unit: '°C', f: temperatureAt },
+  p: { label: 'Presión', unit: 'atm', f: absoluteAtm },
+  c: { label: 'Sonido', unit: 'm/s', f: soundSpeed },
+  r: { label: 'Densidad', unit: 'kg/m³', f: densityAt },
 };
-const GEOLOGY = [
-  [(s) => s.altitude > 400, (s) => `Columna de agua libre. El fondo simulado está a ${fmt(s.altitude)} m bajo el casco.`],
-  [(s) => s.floor > 10780, () => 'Fondo plano de la fosa: fango fino acumulado por deslizamientos y por la lluvia de partículas. Por debajo, la placa del Pacífico entra en el manto.'],
-  [(s) => s.z < -200 && s.floor < 4300, () => 'Antearco de la placa de Filipinas, zona de volcanes de lodo de serpentinita.'],
-  [(s) => s.z < -200, () => 'Ladera interior: borde de la placa superior, más abrupta y con afloramientos rocosos.'],
-  [(s) => s.x < -400 && s.z > 2900, () => 'Ladera de un monte submarino volcánico de la placa del Pacífico.'],
-  [(s) => s.z > 2650, () => 'Llanura abisal: corteza oceánica muy antigua bajo un manto de arcilla roja y nódulos.'],
-  [() => true, () => 'Ladera exterior: la placa del Pacífico se flexiona y se rompe en fallas escalonadas.'],
-];
 const W = 284;
 const H = 172;
 const L = 40;
 const B = 22;
-const y = (d) => 6 + (d / MAX_DEPTH) * (H - B - 6);
+const y = (d) => 6 + (d / place.maxDepth) * (H - B - 6);
 const light = (f) => { if (f > 0.001) return `${fmt(f * 100, f > 0.1 ? 0 : 2)} %`; const e = Math.floor(Math.log10(f * 100)); return e < -30 ? 'nula' : `10${String(e).replace(/[-\d]/g, (c) => ({ '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' })[c])} %`; };
 
 /** Panel del modo científico: perfil vertical, magnitudes derivadas, geología y especies a esta cota. */
@@ -43,12 +33,13 @@ export class SciencePanel {
 
   #plot() {
     const q = VARS[this.variable];
-    const x = (val) => L + ((val - q.min) / (q.max - q.min)) * (W - L - 12);
+    const [min, max, marks] = place.science.axes[this.variable];
+    const x = (val) => L + ((val - min) / (max - min)) * (W - L - 12);
     let path = '';
-    for (let i = 0; i <= 110; i++) { const d = (i / 110) ** 1.6 * MAX_DEPTH; path += `${i ? 'L' : 'M'}${x(q.f(d)).toFixed(1)} ${y(d).toFixed(1)}`; }
-    const grid = [0, 2000, 4000, 6000, 8000, 10000].map((d) => `<path d="M${L} ${y(d)}H${W - 8}" stroke="#fff" stroke-opacity=".1"/><text x="${L - 6}" y="${y(d) + 4}" text-anchor="end">${fmt(d / 1000)}</text>`).join('');
-    const ticks = q.ticks.map((t) => `<text x="${x(t)}" y="${H - 5}" text-anchor="middle">${fmt(t)}</text>`).join('');
-    const measured = this.variable === 't' ? TEMPERATURE_ANCHORS.filter((a) => a.m).map((a) => `<circle cx="${x(a.t)}" cy="${y(a.d)}" r="3.6" fill="#6ee7b0"><title>Medido: ${fmt(a.t, 2)} °C a ${fmt(a.d)} m</title></circle>`).join('') : '';
+    for (let i = 0; i <= 110; i++) { const d = (i / 110) ** 1.6 * place.maxDepth; path += `${i ? 'L' : 'M'}${x(q.f(d)).toFixed(1)} ${y(d).toFixed(1)}`; }
+    const grid = place.science.depths.map((d) => `<path d="M${L} ${y(d)}H${W - 8}" stroke="#fff" stroke-opacity=".1"/><text x="${L - 6}" y="${y(d) + 4}" text-anchor="end">${fmt(d / 1000, place.maxDepth < 3000 ? 1 : 0)}</text>`).join('');
+    const ticks = marks.map((t) => `<text x="${x(t)}" y="${H - 5}" text-anchor="middle">${fmt(t)}</text>`).join('');
+    const measured = this.variable === 't' ? place.water.temperature.filter((a) => a.m).map((a) => `<circle cx="${x(a.t)}" cy="${y(a.d)}" r="3.6" fill="#6ee7b0"><title>Medido: ${fmt(a.t, 2)} °C a ${fmt(a.d)} m</title></circle>`).join('') : '';
     const svg = this.root.querySelector('svg');
     svg.setAttribute('aria-label', `Perfil de ${q.label} frente a profundidad en kilómetros`);
     svg.innerHTML = `<g fill="#9dbfc9" font-size="12">${grid}${ticks}<text x="${(L + W) / 2}" y="${H - 28}" text-anchor="middle" fill="#e4f5f8">${q.unit}</text></g><path d="${path}" fill="none" stroke="#4fdcf2" stroke-width="2"/>${measured}<g class="now"><path d="M${L} 0H${W - 8}" stroke="#ff9a52"/><circle r="4.5" fill="#ff9a52"/></g>`;
@@ -72,8 +63,8 @@ export class SciencePanel {
     ];
     this.root.querySelector('tbody').innerHTML = rows.map(([a, b, k]) => `<tr><th scope="row">${a} ${sym(k)}</th><td>${b}</td></tr>`).join('');
     const state = { ...p, altitude, floor: seafloorDepth(p.x, p.z) };
-    this.root.querySelector('.geo').textContent = GEOLOGY.find(([test]) => test(state))[1](state);
-    const here = SPECIES.filter((s) => depth >= s.range[0] && depth <= s.range[1]);
+    this.root.querySelector('.geo').textContent = altitude > 400 ? `Columna de agua libre. El fondo simulado está a ${fmt(altitude)} m bajo el casco.` : place.science.geology.find(([test]) => test(state))[1];
+    const here = place.species.filter((s) => depth >= s.range[0] && depth <= s.range[1]);
     const key = here.map((s) => s.id).join() + zoneAt(depth).id;
     if (key === this.key) return;
     this.key = key;

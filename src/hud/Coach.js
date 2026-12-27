@@ -1,4 +1,5 @@
 import { $, text } from './dom.js';
+import { place } from '../expeditions/active.js';
 
 const touch = () => document.documentElement.classList.contains('touch');
 /** Cada paso se da por hecho cuando se hace, no al pulsar «Siguiente». */
@@ -6,7 +7,7 @@ const STEPS = [
   { keys: 'Gira: arrastra con el ratón o pulsa <kbd>A</kbd> <kbd>D</kbd>', touch: 'Gira: arrastra el dedo por la pantalla', done: (c, a) => Math.abs(a.cameraRig.yaw - c.yaw) > 0.3 },
   { keys: 'Baja: mantén <kbd>↓</kbd>', touch: 'Baja: mantén el botón «Bajar»', done: (c, a) => a.sub.depth > 12 },
   { keys: 'Avanza hacia donde miras: mantén <kbd>W</kbd>', touch: 'Avanza: empuja la palanca hacia arriba', done: (c) => c.pushed > 0.8 },
-  { keys: 'Para llegar sin esfuerzo, pulsa <kbd>G</kbd>: el piloto automático te lleva al Abismo Challenger', touch: 'Para llegar sin esfuerzo, toca «Piloto automático»: te lleva al Abismo Challenger', done: (c, a) => a.autopilot.active || c.clock > 12 },
+  { keys: 'Para llegar sin esfuerzo, pulsa <kbd>G</kbd>: el piloto automático te lleva %META%', touch: 'Para llegar sin esfuerzo, toca «Piloto automático»: te lleva %META%', done: (c, a) => a.autopilot.active || c.clock > 12 },
 ];
 
 /** Guía de los primeros segundos: cuatro gestos y desaparece. */
@@ -23,7 +24,7 @@ export class Coach {
     this.pushed = this.clock = 0;
     const [count, line] = this.root.children;
     text(count, `Paso ${i + 1} de ${STEPS.length}`);
-    line.innerHTML = STEPS[i][touch() ? 'touch' : 'keys'];
+    line.innerHTML = STEPS[i][touch() ? 'touch' : 'keys'].replace('%META%', place.goal.towards);
     this.root.hidden = false;
   }
   update(dt) {

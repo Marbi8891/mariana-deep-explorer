@@ -236,15 +236,16 @@ function hirondellea(hi) {
 }
 
 /** skin: acabado procedural de la piel; grain: finura; gill: posición del opérculo.
- * gait: forma de moverse en el shader. amp/freq/wave: ondulación. glow: intensidad del brillo propio. */
+ * gait: forma de moverse en el shader. amp/freq/wave: ondulación. glow: intensidad del brillo propio.
+ * hangs: cuelga en vertical. view: cómo se enseña en la ficha. */
 export const MODELS = {
   decapterus: { build: decapterus, skin: 'scales', grain: 74, gill: 0.235, gait: 'fish', amp: 0.075, freq: 11, wave: 6, glow: 0, roughness: 0.3, metalness: 0.25 },
   ceratoscopelus: { build: ceratoscopelus, skin: 'scales', grain: 34, gill: 0.22, gait: 'fish', amp: 0.09, freq: 9, wave: 6, glow: 4, roughness: 0.35, metalness: 0.3 },
   chauliodus: { build: chauliodus, skin: 'hex', grain: 34, gill: 0.285, gait: 'fish', amp: 0.09, freq: 2.2, wave: 7, glow: 1.5, roughness: 0.3, metalness: 0.35 },
   idiacanthus: { build: idiacanthus, skin: 'velvet', grain: 60, gill: 0.4, gait: 'fish', amp: 0.12, freq: 2.6, wave: 10, glow: 1.7, roughness: 0.42, metalness: 0.1 },
-  architeuthis: { build: architeuthis, skin: 'chroma', grain: 150, gait: 'squid', amp: 0.05, freq: 1.1, wave: 7, glow: 0, roughness: 0.38, metalness: 0.05 },
-  magnapinna: { build: magnapinna, skin: 'chroma', grain: 220, gait: 'squid', amp: 0.035, freq: 0.7, wave: 5, glow: 0, roughness: 0.4, metalness: 0 },
-  crossota: { build: crossota, gait: 'jelly', amp: 0.16, freq: 1.5, wave: 6, glow: 0.35, roughness: 0.25, metalness: 0, opacity: 0.5 },
+  architeuthis: { build: architeuthis, view: { yaw: 1.3 }, skin: 'chroma', grain: 150, gait: 'squid', amp: 0.05, freq: 1.1, wave: 7, glow: 0, roughness: 0.38, metalness: 0.05 },
+  magnapinna: { build: magnapinna, hangs: true, view: { tilt: -Math.PI / 2, distance: 1.7 }, skin: 'chroma', grain: 220, gait: 'squid', amp: 0.035, freq: 0.7, wave: 5, glow: 0, roughness: 0.4, metalness: 0 },
+  crossota: { build: crossota, view: { tilt: -Math.PI / 2.4 }, gait: 'jelly', amp: 0.16, freq: 1.5, wave: 6, glow: 0.35, roughness: 0.25, metalness: 0, opacity: 0.5 },
   benthodytes: { build: benthodytes, skin: 'warts', grain: 34, gait: 'crawl', amp: 0.012, freq: 0.9, wave: 7, glow: 0, roughness: 0.35, metalness: 0 },
   swirei: { build: swirei, skin: 'jelly', grain: 11, gill: 0.25, gait: 'fish', amp: 0.12, freq: 4.2, wave: 6.5, glow: 0, roughness: 0.32, metalness: 0, translucent: true },
   hirondellea: { build: hirondellea, skin: 'shell', grain: 26, gait: 'legs', amp: 0.07, freq: 22, wave: 9, glow: 0, roughness: 0.35, metalness: 0 },

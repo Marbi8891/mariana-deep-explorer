@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import gsap from 'gsap';
 import { $, $$, text, fmt, clock, geo } from './dom.js';
-import { ZONES, MAX_DEPTH } from '../scientific-data/zones.js';
+import { place } from '../expeditions/active.js';
 import { PROVENANCE } from '../scientific-data/provenance.js';
 import { absoluteAtm, temperatureAt } from '../physics/seawater.js';
 import { toGeographic } from '../physics/bathymetry.js';
@@ -24,14 +24,16 @@ export class Hud {
     for (const i of $$('i[data-prov]')) { const p = PROVENANCE[i.dataset.prov]; i.textContent = p.symbol; i.title = `${p.label}. ${p.help}`; i.setAttribute('role', 'img'); i.setAttribute('aria-label', p.label); }
     this.pad = $$('#pad [data-hold]').map((el) => { const [axis, value] = el.dataset.hold.split(':'); return { classList: el.classList, axis, value: Number(value) }; });
     const ribbon = $('#ribbon');
-    for (const z of [...ZONES.slice(1).map((q) => [q.from < 10 ? 0 : q.from]), [MAX_DEPTH]]) {
-      if (z[0] === 200 || z[0] === 10850) continue;
+    const { maxDepth } = place;
+    const marks = [0];
+    for (const { from } of place.zones.slice(2)) if (Math.min(from - marks.at(-1), maxDepth - from) > maxDepth * 0.045) marks.push(from); // las muy juntas se pisarían
+    for (const m of [...marks, maxDepth]) {
       const s = document.createElement('span');
-      s.style.top = `${(z[0] / MAX_DEPTH) * 100}%`;
-      s.textContent = fmt(z[0]);
+      s.style.top = `${(m / maxDepth) * 100}%`;
+      s.textContent = fmt(m);
       ribbon.append(s);
     }
-    this.dots = app.beacons.list.map((b) => { const e = document.createElement('em'); e.style.top = `${(b.depth / MAX_DEPTH) * 100}%`; ribbon.append(e); return e; });
+    this.dots = app.beacons.list.map((b) => { const e = document.createElement('em'); e.style.top = `${(b.depth / maxDepth) * 100}%`; ribbon.append(e); return e; });
     $('#warp div').innerHTML = WARPS.map((w, i) => `<button type="button" data-warp="${i}" aria-pressed="false">×${w}</button>`).join('');
   }
 
@@ -58,15 +60,15 @@ export class Hud {
     text($('#pilot small'), autopilot.active ? `Rumbo a ${autopilot.target.name}. Pulsa para salir` : course ? `Ir a ${course.poi.name}` : 'Elige destino en el mapa');
     this.maxDepth = Math.max(this.maxDepth, depth);
     const h = $('#ribbon').clientHeight;
-    $('#ribbon-now').style.transform = `translateY(${(depth / MAX_DEPTH) * h}px)`;
-    $('#ribbon-max').style.height = `${(this.maxDepth / MAX_DEPTH) * 100}%`;
+    $('#ribbon-now').style.transform = `translateY(${(depth / place.maxDepth) * h}px)`;
+    $('#ribbon-max').style.height = `${(this.maxDepth / place.maxDepth) * 100}%`;
     if (this.app.tour.active) text($('#warp-note'), this.app.tour.warp > 1.5 ? `Reloj acelerado ×${fmt(this.app.tour.warp)}` : '');
     beacons.list.forEach((b, i) => this.dots[i].classList.toggle('on', Boolean(log.visited[b.poi.id])));
   }
 
   setZone(zone, announce) {
     this.zone = zone;
-    text($('#phase-n'), `Fase ${zone.phase} de 7`);
+    text($('#phase-n'), `Fase ${zone.phase} de ${place.zones.length}`);
     text($('#phase-name'), zone.name);
     text($('#phase-light'), zone.light);
     if (NIGHT.value && zone.from < 1000) text($('#phase-light'), 'Luz de luna');

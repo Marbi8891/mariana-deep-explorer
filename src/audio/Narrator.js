@@ -1,5 +1,7 @@
-/** Narración grabada: src/assets/voice/<voz>/<id>.mp3. Cada archivo se descarga solo cuando hace falta. */
-const CLIPS = import.meta.glob('../assets/voice/*/*.mp3', { eager: true, query: '?url', import: 'default' });
+import { place } from '../expeditions/active.js';
+
+/** Narración grabada: src/assets/voice/<expedición>/<voz>/<id>.mp3. Cada archivo se descarga solo cuando hace falta. */
+const CLIPS = import.meta.glob('../assets/voice/*/*/*.mp3', { eager: true, query: '?url', import: 'default' });
 
 export class Narrator {
   constructor(audio) {
@@ -12,7 +14,7 @@ export class Narrator {
 
   say(id) {
     this.stop();
-    const url = CLIPS[`../assets/voice/${this.voice}/${id}.mp3`];
+    const url = CLIPS[`../assets/voice/${place.id}/${this.voice}/${id}.mp3`];
     if (!url || !this.audio.enabled) return; // siempre queda el texto en pantalla
     this.clip.src = url;
     this.syncVolume();

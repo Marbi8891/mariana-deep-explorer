@@ -12,6 +12,3 @@ export const MILESTONES = [
   { depth: 10908, name: 'James Cameron, 2012', text: 'Primer descenso en solitario al Abismo Challenger, a bordo del Deepsea Challenger.', source: 'gwrDeep' },
   { depth: 10911, name: 'Trieste, 1960', text: 'Jacques Piccard y Don Walsh, las primeras personas en llegar al Abismo Challenger.', source: 'gwrFirst' },
 ];
-
-/** Referencias cruzadas al bajar entre dos profundidades. */
-export const crossed = (from, to) => MILESTONES.filter((m) => m.depth > from && m.depth <= to);

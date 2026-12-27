@@ -1,6 +1,6 @@
 import { $, fmt } from './dom.js';
+import { place } from '../expeditions/active.js';
 
-const ROUTE = [['dsl', 'Columna de agua, 520 m'], ['seamount', 'Monte submarino, 3 820 m'], ['fishlimit', 'Ladera, 8 380 m'], ['challenger', 'Abismo Challenger']];
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 /** Rendimiento medido en el equipo del usuario: lectura continua y prueba en cuatro escenas con informe copiable. */
@@ -50,7 +50,7 @@ export class PerfPanel {
     const { x, y, z } = app.sub.dynamics.position;
     const rows = [];
     let complete = true;
-    for (const [id, name] of ROUTE) {
+    for (const [id, name] of place.perfRoute) {
       out.textContent = `Midiendo: ${name}…`;
       app.jumpTo(id);
       await wait(2600); // fundido y carga del relieve
@@ -65,7 +65,7 @@ export class PerfPanel {
     this.running = false;
     if (!complete) { out.textContent = 'Medición interrumpida: no pauses ni cambies de pestaña mientras mide.'; return; }
     const size = engine.renderer.domElement;
-    this.report = [`MARIANA DEEP EXPLORER, rendimiento`, `GPU: ${engine.gpu}`, `Calidad: ${engine.quality.label}, ${size.width}×${size.height}`, `Núcleos: ${navigator.hardwareConcurrency ?? 'desconocido'}`, ...rows.map((r) => `${r.name}: ${fmt(r.fps)} fps, mediana ${fmt(r.p50, 1)} ms, p95 ${fmt(r.p95, 1)} ms, máximo ${fmt(r.max, 1)} ms, CPU ${fmt(r.cpu, 1)} ms`)].join('\n');
+    this.report = [`${place.title}, rendimiento`, `GPU: ${engine.gpu}`, `Calidad: ${engine.quality.label}, ${size.width}×${size.height}`, `Núcleos: ${navigator.hardwareConcurrency ?? 'desconocido'}`, ...rows.map((r) => `${r.name}: ${fmt(r.fps)} fps, mediana ${fmt(r.p50, 1)} ms, p95 ${fmt(r.p95, 1)} ms, máximo ${fmt(r.max, 1)} ms, CPU ${fmt(r.cpu, 1)} ms`)].join('\n');
     out.innerHTML = `<table><thead><tr><th>Escena</th><th>fps</th><th>p95</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${r.name}</td><td>${fmt(r.fps)}</td><td>${fmt(r.p95, 1)} ms</td></tr>`).join('')}</tbody></table><button type="button" data-perf="copy">Copiar informe</button>`;
   }
 }

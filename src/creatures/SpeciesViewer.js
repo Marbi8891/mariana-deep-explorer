@@ -32,14 +32,14 @@ export class SpeciesViewer {
     const model = MODELS[id];
     this.mesh = new Mesh(model.build(1), creatureMaterial(model, this.clock));
     this.mesh.frustumCulled = false;
-    if (id === 'crossota') this.mesh.rotation.x = -Math.PI / 2.4;
-    if (id === 'magnapinna') this.mesh.rotation.x = -Math.PI / 2;
+    const { tilt = 0, distance = 1.28, yaw = 0.95 } = model.view ?? {};
+    this.mesh.rotation.x = tilt;
     const size = new Box3().setFromObject(this.mesh);
     size.getCenter(this.mesh.position).negate();
-    this.distance = size.getSize(new Vector3()).length() * (id === 'magnapinna' ? 1.7 : 1.28);
+    this.distance = size.getSize(new Vector3()).length() * distance;
     this.scene.add(this.mesh);
     this.canvas.setAttribute('aria-label', `Modelo 3D de ${label}. Arrastra para girarlo.`);
-    this.yaw = id === 'architeuthis' ? 1.3 : 0.95;
+    this.yaw = yaw;
     this.active = true;
   }
   hide() {

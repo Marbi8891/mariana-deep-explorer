@@ -2,7 +2,8 @@
  * Dinámica del sumergible sin gráficos. Empuje contra arrastre lineal: la velocidad tiende a la de consigna con una
  * constante de tiempo TAU. La integración es exacta, así que no se desestabiliza con la compresión temporal.
  */
-import { seafloorDepth, BOUNDS } from './bathymetry.js';
+import { place } from '../expeditions/active.js';
+import { seafloorDepth } from './bathymetry.js';
 
 export const LIMITS = { forward: 1.6, reverse: 0.8, lateral: 0.8, vertical: 2.5 }; // m/s
 const TAU = 1.4; // s
@@ -58,9 +59,10 @@ export class SubDynamics {
 
   #constrain() {
     const { position: p, velocity: v } = this;
+    const { bounds } = place.relief;
     this.impact = 0;
-    p.x = Math.min(BOUNDS.maxX, Math.max(BOUNDS.minX, p.x));
-    p.z = Math.min(BOUNDS.maxZ, Math.max(BOUNDS.minZ, p.z));
+    p.x = Math.min(bounds.maxX, Math.max(bounds.minX, p.x));
+    p.z = Math.min(bounds.maxZ, Math.max(bounds.minZ, p.z));
     if (p.y > -FLOAT_DEPTH) { p.y = -FLOAT_DEPTH; v.y = Math.min(0, v.y); }
     const floor = -seafloorDepth(p.x, p.z);
     if (p.y < floor + HULL_CLEARANCE) {

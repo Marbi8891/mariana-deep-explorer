@@ -1,4 +1,4 @@
-import { crossed } from '../scientific-data/milestones.js';
+import { crossed } from '../expeditions/active.js';
 
 const SAVE_EVERY = 8; // s
 const MAX_POINTS = 700;

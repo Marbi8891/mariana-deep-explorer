@@ -29,6 +29,10 @@ html:not([data-state=title]) #title { opacity: 0; visibility: hidden; }
 .title-copy { pointer-events: auto; max-width: 540px; padding-bottom: 2vh; }
 h1 { font-size: clamp(38px, 6.2vw, 78px); font-weight: 780; font-stretch: 118%; line-height: .94; letter-spacing: -.025em; text-wrap: balance; max-width: 8.5em; }
 .lead { font-size: clamp(16px, 1.5vw, 19px); line-height: 1.45; margin: 18px 0 26px; max-width: 30em; color: #d3e9ee; }
+#places { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+#places a { display: grid; padding: 9px 14px; min-height: 44px; border-radius: 6px; color: #d3e9ee; text-decoration: none; box-shadow: inset 0 0 0 1px #a9dbe64d; transition: background .25s; }
+#places b { font-size: 15.5px; font-weight: 650; } #places span { font-size: 13.5px; color: #c3dde3; }
+#places a:hover, #places a:focus-visible { background: #4fdcf226; } #places a[aria-current] { background: #4fdcf22e; color: #fff; box-shadow: inset 0 0 0 1px #4fdcf280; }
 .modes { display: grid; border-top: 1px solid #a9dbe64d; }
 .modes button { display: grid; grid-template-columns: 9.2em 1fr; align-items: baseline; gap: 4px 16px; text-align: left; padding: 14px 10px 14px 0; border-bottom: 1px solid #a9dbe64d; transition: padding .25s, background .25s; }
 .modes b { font-size: 20px; font-weight: 650; }

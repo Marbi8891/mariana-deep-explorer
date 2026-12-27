@@ -1,4 +1,5 @@
-import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderMaterial, DoubleSide } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderMaterial, DoubleSide, Vector2 } from 'three';
+import { place } from '../expeditions/active.js';
 import { SKY_GLSL, NIGHT } from './sky.js';
 import { WAVES_GLSL } from './waves.js';
 import { WATER_GLSL } from '../core/waterShader.js';
@@ -30,7 +31,7 @@ export class Surface {
   constructor(scene, env) {
     this.material = new ShaderMaterial({
       side: DoubleSide, transparent: true,
-      uniforms: { uTime: { value: 0 }, uSun: { value: SUN }, uBase: { value: env.base }, uDensity: { value: 0.0165 }, uAbove: { value: 1 }, uNight: NIGHT },
+      uniforms: { uTime: { value: 0 }, uSun: { value: SUN }, uBase: { value: env.base }, uDensity: { value: 0.0165 }, uAbove: { value: 1 }, uNight: NIGHT, uOrigin: { value: new Vector2(place.relief.start.x, place.relief.start.z) } },
       vertexShader: /* glsl */ `
         uniform float uTime; varying vec3 vWorld; varying vec3 vNrm; varying float vH;
         ${WAVES_GLSL}
@@ -40,7 +41,7 @@ export class Surface {
           vWorld = w.xyz; vNrm = n; vH = d.y; gl_Position = projectionMatrix * viewMatrix * w;
         }`,
       fragmentShader: /* glsl */ `
-        uniform float uTime, uDensity, uAbove; uniform vec3 uSun, uBase; varying vec3 vWorld, vNrm; varying float vH;
+        uniform float uTime, uDensity, uAbove; uniform vec2 uOrigin; uniform vec3 uSun, uBase; varying vec3 vWorld, vNrm; varying float vH;
         ${WATER_GLSL} ${SKY_GLSL}
         vec2 ripple(vec2 p, float t) {
           float e = 0.08; vec2 q = p * 0.9 + vec2(t * 0.55, t * 0.2), r = p * 2.3 - vec2(t * 0.3, -t * 0.7);
@@ -49,7 +50,7 @@ export class Surface {
         }
         void main() {
           vec3 toP = vWorld - cameraPosition; float dist = length(toP); vec3 v = toP / dist; float alpha = 1.0;
-          vec2 rp = ripple(vWorld.xz - vec2(0.0, 3200.0), uTime) * 0.11 / (1.0 + dist * 0.02);
+          vec2 rp = ripple(vWorld.xz - uOrigin, uTime) * 0.11 / (1.0 + dist * 0.02);
           vec3 n = normalize(vNrm + vec3(-rp.x, 0.0, -rp.y)); vec3 c;
           if (uAbove > 0.5) {
             n = normalize(mix(n, vec3(0, 1, 0), smoothstep(150.0, 1500.0, dist)));
@@ -60,7 +61,7 @@ export class Surface {
             deep *= day;
             c = mix(deep, min(skyColor(r, uSun), vec3(mix(1.5, 0.05, uNight))), f);
             float sp = max(dot(r, uSun), 0.0); c += mix(vec3(1.0, 0.8, 0.55), vec3(0.22, 0.27, 0.36), uNight) * (pow(sp, 420.0) * 2.6 + pow(sp, 40.0) * 0.05);
-            vec2 fp = vWorld.xz - vec2(0.0, 3200.0); // cerca del origen: evita perder precisión en el ruido
+            vec2 fp = vWorld.xz - uOrigin; // cerca del origen: evita perder precisión en el ruido
             float web = 1.0 - abs(vnoise(fp * 1.3 + vnoise(fp * 0.7) * 2.0) * 2.0 - 1.0);
             float foam = smoothstep(0.72, 1.15, vH + 0.3 * vnoise(fp * 0.35)) * smoothstep(0.72, 0.98, web) * (0.5 + 0.5 * vnoise(fp * 9.0));
             c = mix(c, vec3(0.82, 0.86, 0.88) * day, foam * 0.6 * (1.0 - smoothstep(30.0, 220.0, dist)));
